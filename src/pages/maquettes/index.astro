@@ -1,0 +1,295 @@
+---
+// Page de choix entre les trois maquettes (à supprimer une fois le design choisi).
+import Switcher from "../../components/maquettes/Switcher.astro";
+
+const options = [
+  {
+    id: "A",
+    name: "Chambre noire",
+    href: "/maquettes/chambre-noire/",
+    idea: "Le labo photo : noir chaud, rouge de lampe inactinique, grain argentique. Les albums sont des bandes de pellicule sur une planche contact, et les vues choisies s'entourent au crayon gras rouge.",
+    fonts: "Big Shoulders Display + Martian Mono",
+    swatches: ["#0c0b0a", "#ece6da", "#ff3b1f"],
+    className: "card--a",
+    sample: "Born to feel.",
+  },
+  {
+    id: "B",
+    name: "Revue",
+    href: "/maquettes/revue/",
+    idea: "Le magazine de photo : papier chaud, encre, grand Bodoni italique. L'accueil est une couverture avec ses titres, puis un sommaire en doubles pages, une pleine page et un portrait façon article.",
+    fonts: "Bodoni Moda + Schibsted Grotesk",
+    swatches: ["#efe8dc", "#17140f", "#a8391b"],
+    className: "card--b",
+    sample: "Sylvain AI",
+  },
+  {
+    id: "C",
+    name: "Cinétique",
+    href: "/maquettes/cinetique/",
+    idea: "L'affiche en mouvement : bleu outremer plein et une police qui change de largeur. Les mots se déplient puis se compriment au défilement, la liste des univers s'étire au survol et la photo suit le curseur.",
+    fonts: "Anybody (largeur variable) + Instrument Sans",
+    swatches: ["#1d2cf3", "#f4f1ea", "#0b0f3a"],
+    className: "card--c",
+    sample: "Feel",
+  },
+];
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Maquettes · Sylvain AI</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@900&family=Bodoni+Moda:ital,opsz,wght@1,6..96,700&family=Anybody:wdth,wght@150,900&display=swap"
+    />
+  </head>
+  <body>
+    <main>
+      <header class="head">
+        <p class="eyebrow">Sylvain AI · Refonte du site</p>
+        <h1>Trois directions de design</h1>
+        <p class="lead">
+          Mêmes textes, mêmes photos, trois partis pris complètement différents. Ouvrez chaque maquette, faites défiler
+          jusqu'en bas, puis choisissez celle qui ressemble le plus à Sylvain. On peut aussi mélanger des idées.
+        </p>
+      </header>
+
+      <ul class="grid">
+        {
+          options.map((o) => (
+            <li>
+              <a class:list={["card", o.className]} href={o.href}>
+                <span class="card__preview">
+                  <span class="card__sample">{o.sample}</span>
+                </span>
+                <span class="card__body">
+                  <span class="card__id">Maquette {o.id}</span>
+                  <span class="card__name">{o.name}</span>
+                  <span class="card__idea">{o.idea}</span>
+                  <span class="card__meta">
+                    <span class="swatches">
+                      {o.swatches.map((c) => (
+                        <span style={`background: ${c}`} />
+                      ))}
+                    </span>
+                    {o.fonts}
+                  </span>
+                  <span class="card__cta">Ouvrir la maquette →</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <p class="note">
+        Ce sont des maquettes de la page d'accueil : les pages albums, la visionneuse et le formulaire seront adaptés au
+        design retenu.
+      </p>
+    </main>
+
+    <Switcher />
+
+    <style is:global>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: #121211;
+        color: #ecebe6;
+        font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      main {
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: clamp(40px, 7vw, 96px) clamp(16px, 4vw, 48px) 100px;
+      }
+
+      .eyebrow {
+        margin: 0;
+        color: #9a988f;
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 12px 0 16px;
+        font-size: clamp(2.2rem, 5vw, 4rem);
+        font-weight: 650;
+        letter-spacing: -0.03em;
+        line-height: 1;
+      }
+
+      .lead {
+        max-width: 62ch;
+        margin: 0;
+        color: #b9b7ae;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+        margin: 48px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      @media (max-width: 960px) {
+        .grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow: hidden;
+        border: 1px solid #2a2a27;
+        border-radius: 20px;
+        background: #1a1a18;
+        color: inherit;
+        text-decoration: none;
+        transition:
+          transform 0.3s,
+          border-color 0.3s;
+      }
+
+      .card:hover {
+        transform: translateY(-4px);
+        border-color: #4a4a45;
+      }
+
+      .card__preview {
+        display: grid;
+        place-items: center;
+        aspect-ratio: 16 / 10;
+        overflow: hidden;
+      }
+
+      .card__sample {
+        white-space: nowrap;
+      }
+
+      .card--a .card__preview {
+        background: #0c0b0a;
+        color: #ece6da;
+      }
+
+      .card--a .card__sample {
+        font-family: "Big Shoulders Display", sans-serif;
+        font-size: clamp(3rem, 6vw, 5rem);
+        font-weight: 900;
+        line-height: 0.85;
+        text-transform: uppercase;
+      }
+
+      .card--a .card__sample::first-letter {
+        color: #ff3b1f;
+      }
+
+      .card--b .card__preview {
+        background: #efe8dc;
+        color: #17140f;
+      }
+
+      .card--b .card__sample {
+        font-family: "Bodoni Moda", serif;
+        font-size: clamp(2.6rem, 5vw, 4.4rem);
+        font-style: italic;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+      }
+
+      .card--c .card__preview {
+        background: #1d2cf3;
+        color: #f4f1ea;
+      }
+
+      .card--c .card__sample {
+        font-family: "Anybody", sans-serif;
+        font-size: clamp(3.4rem, 7vw, 6rem);
+        font-stretch: 150%;
+        font-weight: 900;
+        text-transform: uppercase;
+      }
+
+      .card__body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 10px;
+        padding: 22px 22px 24px;
+      }
+
+      .card__id {
+        color: #9a988f;
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .card__name {
+        font-size: 1.6rem;
+        font-weight: 650;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+      }
+
+      .card__idea {
+        color: #b9b7ae;
+        font-size: 15px;
+      }
+
+      .card__meta {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: auto;
+        padding-top: 8px;
+        color: #9a988f;
+        font-size: 13px;
+      }
+
+      .swatches {
+        display: flex;
+      }
+
+      .swatches span {
+        width: 18px;
+        height: 18px;
+        margin-right: -5px;
+        border: 2px solid #1a1a18;
+        border-radius: 50%;
+      }
+
+      .card__cta {
+        margin-top: 8px;
+        font-weight: 600;
+      }
+
+      .note {
+        max-width: 62ch;
+        margin: 36px 0 0;
+        color: #8a887f;
+        font-size: 14px;
+      }
+    </style>
+  </body>
+</html>
