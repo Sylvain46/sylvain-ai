@@ -1,4 +1,6 @@
 ---
+// Pied de page : les albums en grandes lettres, puis les liens utiles et le nom en très grand.
+import Icon from "./Icon.astro";
 import { albums } from "../data/albums";
 import { nav, site } from "../data/site";
 
@@ -7,51 +9,58 @@ const year = new Date().getFullYear();
 
 <footer class="site-footer">
   <div class="shell">
-    <div class="site-footer__grid">
-      <div class="site-footer__brand">
-        <a class="wordmark" href="/">{site.name}</a>
-        <p>{site.tagline}. {site.role}, des images brutes, intenses et profondément humaines.</p>
-      </div>
-
-      <div>
-        <h2>Portfolio</h2>
+    <div class="site-footer__top">
+      <nav class="site-footer__albums" aria-labelledby="footer-portfolio">
+        <h2 id="footer-portfolio">Portfolio</h2>
         <ul>
           {
             albums.map((album) => (
               <li>
-                <a href={`/portfolio/${album.slug}/`}>{album.title}</a>
+                <a href={`/portfolio/${album.slug}/`}>
+                  <span class="site-footer__album">{album.title}</span>
+                  <span class="site-footer__count">{album.photos.length} photos</span>
+                  <Icon name="arrow" />
+                </a>
               </li>
             ))
           }
         </ul>
-      </div>
+      </nav>
 
-      <div>
-        <h2>Le site</h2>
-        <ul>
-          {
-            nav
-              .filter((item) => item.label !== "Portfolio")
-              .map((item) => (
-                <li>
-                  <a href={item.href}>{item.label}</a>
-                </li>
-              ))
-          }
-          <li><a href="/#contact">Contact</a></li>
-        </ul>
-      </div>
+      <div class="site-footer__cols">
+        <div>
+          <h2>Le site</h2>
+          <ul>
+            {
+              nav
+                .filter((item) => item.label !== "Portfolio")
+                .map((item) => (
+                  <li>
+                    <a href={item.href}>{item.label}</a>
+                  </li>
+                ))
+            }
+            <li><a href="/#contact">Contact</a></li>
+          </ul>
+        </div>
 
-      <div>
-        <h2>Suivre</h2>
-        <ul>
-          <li>
-            <a href={site.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
-          </li>
-          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
-        </ul>
+        <div>
+          <h2>Suivre</h2>
+          <ul>
+            <li>
+              <a href={site.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
+            </li>
+            <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          </ul>
+        </div>
+
+        <p class="site-footer__tagline">
+          {site.tagline}. {site.role}, des images brutes, intenses et profondément humaines.
+        </p>
       </div>
     </div>
+
+    <p class="site-footer__giant" aria-hidden="true">{site.name}</p>
 
     <div class="site-footer__legal">
       <span>© {year} {site.name}. Photos protégées par le droit d'auteur, reproduction interdite sans autorisation.</span>

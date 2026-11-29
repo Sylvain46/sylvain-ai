@@ -1,17 +1,17 @@
 ---
+// Le film : titre centré sur fond noir, puis une très grande image sans voile
+// qui s'élargit jusqu'aux bords de l'écran pendant qu'on la fait défiler.
 import Photo from "../Photo.astro";
 import { photo } from "../../data/albums";
 import { site } from "../../data/site";
 
-const bg = photo("aventure/dsc02462.jpg");
+const image = photo("aventure/dsc07509.jpg");
 ---
 
-<section class="feature" id="film" aria-labelledby="film-title">
-  <Photo image={bg.image} alt="" sizes="100vw" widths={[800, 1280, 1920]} />
-  <div class="feature__shade"></div>
-  <div class="feature__content shell">
+<section class="film" id="film" aria-labelledby="film-title">
+  <div class="shell film__head">
     <p class="eyebrow">Film</p>
-    <h2 class="display" id="film-title">
+    <h2 class="headline" id="film-title">
       L'intensité comme matière, l'aventure et l'émotion dans sa forme la plus pure.
     </h2>
     {
@@ -22,4 +22,44 @@ const bg = photo("aventure/dsc02462.jpg");
       )
     }
   </div>
+
+  <figure class="film__frame" data-film>
+    <Photo
+      image={image.image}
+      alt={image.alt}
+      sizes="100vw"
+      widths={[800, 1280, 1638]}
+      position="50% 50%"
+    />
+    <figcaption class="film__caption">
+      <span>{site.tagline}</span>
+      <span>{site.role}</span>
+    </figcaption>
+  </figure>
 </section>
+
+<script>
+  // --f va de 0 (image en retrait, coins arrondis) à 1 (plein écran) selon la position de l'image.
+  const frame = document.querySelector<HTMLElement>("[data-film]");
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+  if (frame && !still.matches) {
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const top = frame.getBoundingClientRect().top;
+      const h = innerHeight;
+      const t = Math.min(1, Math.max(0, (h - top) / (h * 0.75)));
+      frame.style.setProperty("--f", (t * t * (3 - 2 * t)).toFixed(4));
+    };
+    const queue = () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(update);
+      }
+    };
+    update();
+    addEventListener("scroll", queue, { passive: true });
+    addEventListener("resize", queue);
+  }
+</script>

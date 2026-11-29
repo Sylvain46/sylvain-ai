@@ -1,34 +1,49 @@
 ---
+// Services : de grandes cartes photo. Un clic présélectionne le service dans le formulaire de contact.
 import Icon from "../Icon.astro";
+import Photo from "../Photo.astro";
+import { photo } from "../../data/albums";
 import { services } from "../../data/site";
 ---
 
-<section class="section" id="services" aria-labelledby="services-title" style="padding-top: 0;">
-  <div class="shell">
-    <div class="section-head">
-      <div>
-        <p class="eyebrow">Services</p>
-        <h2 class="headline" id="services-title" style="margin-top: 16px;">
-          Des images façonnées pour des souvenirs éternels.
-        </h2>
-      </div>
-      <div class="section-head__aside">
-        <a class="btn btn-outline" href="#contact">Parler de votre projet</a>
-      </div>
+<section class="section services" id="services" aria-labelledby="services-title">
+  <div class="shell services__head">
+    <div>
+      <p class="eyebrow">Services</p>
+      <h2 class="headline" id="services-title">Des images façonnées pour des souvenirs éternels.</h2>
     </div>
-
-    <div class="tiles">
-      {
-        services.map((service) => (
-          <a class={`tile tile--${service.tone}`} href={`?service=${service.id}#contact`} data-service={service.id}>
-            <h3>{service.title}</h3>
-            <p>{service.description}</p>
-            <span class="tile__go" aria-hidden="true">
-              <Icon name="arrow" />
-            </span>
-          </a>
-        ))
-      }
-    </div>
+    <a class="btn btn-outline" href="#contact">Parler de votre projet</a>
   </div>
+
+  <ul class="services__rail shell">
+    {
+      services.map((service, i) => {
+        const p = photo(service.photo);
+        return (
+          <li>
+            <a class="svc" href={`?service=${service.id}#contact`} data-service={service.id}>
+              <Photo
+                image={p.image}
+                alt=""
+                sizes="(min-width: 1100px) 24vw, (min-width: 640px) 46vw, 80vw"
+                widths={[480, 800, 1100]}
+                position={service.position}
+              />
+              <span class="svc__shade" aria-hidden="true" />
+              <span class="svc__num" aria-hidden="true">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span class="svc__body">
+                <h3>{service.title}</h3>
+                <span class="svc__text">{service.description}</span>
+              </span>
+              <span class="svc__go" aria-hidden="true">
+                <Icon name="arrow" />
+              </span>
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
 </section>

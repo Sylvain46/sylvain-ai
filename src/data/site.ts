@@ -24,7 +24,10 @@ export type Service = {
   id: string;
   title: string;
   description: string;
-  tone: "sand" | "olive" | "rust" | "slate";
+  /** Photo de la carte, chemin dans src/assets/photos/ */
+  photo: string;
+  /** Cadrage de la photo (object-position) */
+  position: string;
 };
 
 export const services: Service[] = [
@@ -32,24 +35,28 @@ export const services: Service[] = [
     id: "photographie",
     title: "Photographie",
     description: "Portraits, paysages, sport et instants de vie avec une intention narrative.",
-    tone: "sand",
+    photo: "portraits/dsc04419.jpg",
+    position: "50% 35%",
   },
   {
     id: "video",
     title: "Vidéo / Filmmaking",
     description: "Films courts, reels et contenus immersifs au rendu cinématique.",
-    tone: "olive",
+    photo: "sport/sport-07.jpg",
+    position: "50% 40%",
   },
   {
     id: "voyage",
     title: "Contenu de voyage",
     description: "Images d'aventure, itinéraires visuels et storytelling pour destinations.",
-    tone: "rust",
+    photo: "aventure/dsc02966.jpg",
+    position: "50% 50%",
   },
   {
     id: "montage",
     title: "Montage / Retouche",
     description: "Sélection, rythme, couleur et finition pour renforcer l'émotion brute.",
-    tone: "slate",
+    photo: "portraits/dsc02007.jpg",
+    position: "50% 30%",
   },
 ];
