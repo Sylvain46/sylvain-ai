@@ -1,0 +1,49 @@
+---
+import Photo from "../Photo.astro";
+import { photo } from "../../data/albums";
+
+const portrait = photo("apropos/sylvain.jpg");
+const extras = [photo("aventure/dsc08263.jpg"), photo("mecanique/dsc08058.jpg")];
+---
+
+<section class="section" id="a-propos" aria-labelledby="about-title">
+  <div class="shell">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">À propos</p>
+        <h2 class="headline" id="about-title" style="margin-top: 16px;">
+          Ce qui m'attire, ce n'est pas le parfait, mais le vrai.
+        </h2>
+      </div>
+      <div class="section-head__aside">
+        <div class="about__text">
+          <p>
+            Photographe d'aventure et de voyage, de sport et de sport mécanique, je construis des
+            images comme des fragments de cinéma : brutes, intenses et profondément humaines.
+          </p>
+          <p>
+            L'émotion spontanée, l'énergie d'un moment vécu, la beauté naturelle d'un instant qui
+            ne se rejouera jamais. Créer une image, pour moi, c'est faire ressentir une atmosphère
+            avant même qu'on la regarde vraiment.
+          </p>
+        </div>
+        <a class="btn btn-light" href="#contact">Travailler ensemble</a>
+      </div>
+    </div>
+
+    <div class="trio">
+      <Photo
+        image={portrait.image}
+        alt={portrait.alt}
+        sizes="(min-width: 900px) 36vw, (min-width: 640px) 92vw, 92vw"
+        widths={[480, 800, 1200]}
+        position="50% 30%"
+      />
+      {
+        extras.map((p) => (
+          <Photo image={p.image} alt={p.alt} sizes="(min-width: 900px) 30vw, (min-width: 640px) 46vw, 92vw" />
+        ))
+      }
+    </div>
+  </div>
+</section>

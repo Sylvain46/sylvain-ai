@@ -1,0 +1,111 @@
+---
+import { albums, photoCount } from "../data/albums";
+import { nav, site } from "../data/site";
+import Icon from "./Icon.astro";
+import Photo from "./Photo.astro";
+---
+
+<header class="site-header">
+  <div class="site-header__bar">
+    <a class="wordmark" href="/" aria-label={`${site.name}, accueil`}>{site.name}</a>
+
+    <nav class="site-nav" aria-label="Navigation principale">
+      {nav.map((item) => <a href={item.href}>{item.label}</a>)}
+    </nav>
+
+    <div class="site-header__actions">
+      <a
+        class="icon-btn insta"
+        href={site.instagram}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Instagram ${site.instagramHandle} (nouvel onglet)`}
+      >
+        <Icon name="instagram" />
+      </a>
+      <a class="btn btn-gold btn-sm" href="/#contact">Contact</a>
+      <button
+        class="icon-btn menu-btn"
+        type="button"
+        aria-haspopup="dialog"
+        aria-controls="menu"
+        aria-label="Ouvrir le menu"
+        data-menu-open
+      >
+        <Icon name="menu" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<dialog class="menu" id="menu" aria-label="Menu">
+  <div class="menu__panel">
+    <div class="menu__top">
+      <a class="wordmark" href="/" data-menu-close>{site.name}</a>
+      <button class="icon-btn menu-btn" type="button" aria-label="Fermer le menu" data-menu-close>
+        <Icon name="close" />
+      </button>
+    </div>
+
+    <div class="menu__body">
+      <p class="menu__label">Portfolio</p>
+      <div class="menu__albums">
+        {
+          albums.map((album) => (
+            <a class="menu-card" href={`/portfolio/${album.slug}/`} data-menu-close>
+              <Photo image={album.cover.image} alt="" sizes="96px" widths={[192]} />
+              <span>
+                <strong>{album.title}</strong>
+                <span class="meta">{photoCount(album)}</span>
+              </span>
+            </a>
+          ))
+        }
+      </div>
+
+      <nav class="menu__links" aria-label="Sections">
+        {
+          nav
+            .filter((item) => item.label !== "Portfolio")
+            .map((item) => (
+              <a href={item.href} data-menu-close>
+                {item.label}
+                <Icon name="arrow" />
+              </a>
+            ))
+        }
+        <a href={site.instagram} target="_blank" rel="noopener noreferrer">
+          Instagram {site.instagramHandle}
+          <Icon name="instagram" />
+        </a>
+      </nav>
+
+      <div class="menu__cta">
+        <a class="btn btn-gold" href="/#contact" data-menu-close>Me contacter</a>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const menu = document.querySelector<HTMLDialogElement>("#menu");
+  const opener = document.querySelector<HTMLButtonElement>("[data-menu-open]");
+
+  if (menu && opener) {
+    opener.addEventListener("click", () => menu.showModal());
+
+    menu.querySelectorAll("[data-menu-close]").forEach((el) => {
+      el.addEventListener("click", () => menu.close());
+    });
+
+    // Clic en dehors du panneau
+    menu.addEventListener("click", (event) => {
+      if (event.target === menu) menu.close();
+    });
+
+    // Si l'écran s'élargit, le menu n'a plus lieu d'être
+    matchMedia("(min-width: 1024px)").addEventListener("change", (event) => {
+      if (event.matches && menu.open) menu.close();
+    });
+  }
+</script>

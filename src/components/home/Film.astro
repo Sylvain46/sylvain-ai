@@ -1,0 +1,25 @@
+---
+import Photo from "../Photo.astro";
+import { photo } from "../../data/albums";
+import { site } from "../../data/site";
+
+const bg = photo("aventure/dsc02462.jpg");
+---
+
+<section class="feature" id="film" aria-labelledby="film-title">
+  <Photo image={bg.image} alt="" sizes="100vw" widths={[800, 1280, 1920]} />
+  <div class="feature__shade"></div>
+  <div class="feature__content shell">
+    <p class="eyebrow">Film</p>
+    <h2 class="display" id="film-title">
+      L'intensité comme matière, l'aventure et l'émotion dans sa forme la plus pure.
+    </h2>
+    {
+      site.videoUrl && (
+        <a class="btn btn-light" href={site.videoUrl} target="_blank" rel="noopener noreferrer">
+          Voir le film
+        </a>
+      )
+    }
+  </div>
+</section>

@@ -1,0 +1,217 @@
+---
+// Carrousel plein écran : une diapositive par univers.
+import ArtPhoto from "../ArtPhoto.astro";
+import Icon from "../Icon.astro";
+import { photo } from "../../data/albums";
+import { site } from "../../data/site";
+
+const slides = [
+  {
+    id: "intro",
+    title: site.tagline,
+    sub: "Là où la nature s'ouvre, les corps vibrent, et où les machines rugissent.",
+    desktop: photo("aventure/dsc03151.jpg"),
+    mobile: photo("aventure/dsc02159.jpg"),
+    desktopPosition: "50% 60%",
+    mobilePosition: "50% 40%",
+    primary: { label: "Explorer le portfolio", href: "#univers" },
+  },
+  {
+    id: "portraits",
+    title: "Portraits",
+    sub: "Quand les regards portent des histoires que les mots ne disent pas.",
+    desktop: photo("portraits/dsc04565.jpg"),
+    mobile: photo("portraits/dsc04419.jpg"),
+    desktopPosition: "60% 45%",
+    mobilePosition: "50% 30%",
+    primary: { label: "Voir l'album", href: "/portfolio/portraits/" },
+  },
+  {
+    id: "sport",
+    title: "Sport",
+    sub: "La puissance en action, l'adrénaline comme langage.",
+    desktop: photo("sport/sport-03.jpg"),
+    mobile: photo("sport/sport-10.jpg"),
+    desktopPosition: "50% 58%",
+    mobilePosition: "50% 35%",
+    primary: { label: "Voir l'album", href: "/portfolio/sport/" },
+  },
+  {
+    id: "mecanique",
+    title: "Sport mécanique",
+    sub: "Des corps mécaniques façonnés par la vitesse et la tension de l'asphalte.",
+    desktop: photo("mecanique/dsc00065.jpg"),
+    mobile: photo("mecanique/dsc00059.jpg"),
+    desktopPosition: "50% 50%",
+    mobilePosition: "50% 50%",
+    primary: { label: "Voir l'album", href: "/portfolio/mecanique/" },
+  },
+];
+---
+
+<section class="hero is-playing" aria-roledescription="carrousel" aria-label="À la une" data-hero>
+  {
+    slides.map((slide, i) => (
+      <div
+        class:list={["hero__slide", { "is-active": i === 0 }]}
+        role="group"
+        aria-roledescription="diapositive"
+        aria-label={`${i + 1} sur ${slides.length}`}
+        aria-hidden={i === 0 ? "false" : "true"}
+        inert={i !== 0}
+        data-slide
+      >
+        <div class="hero__media">
+          <ArtPhoto
+            desktop={slide.desktop.image}
+            mobile={slide.mobile.image}
+            alt={slide.desktop.alt}
+            desktopPosition={slide.desktopPosition}
+            mobilePosition={slide.mobilePosition}
+            priority={i === 0}
+            defer={i !== 0}
+          />
+        </div>
+        <div class="hero__shade" />
+        <div class="hero__content">
+          <div class="shell">
+            <div class="hero__text">
+              {i === 0 ? (
+                <h1 class="hero__title">
+                  <span class="hero__kicker">
+                    {site.name} · {site.role}
+                  </span>
+                  {slide.title}
+                </h1>
+              ) : (
+                <h2 class="hero__title">{slide.title}</h2>
+              )}
+              <p class="hero__sub">{slide.sub}</p>
+              <div class="btn-row">
+                <a class="btn btn-light" href={slide.primary.href}>
+                  {slide.primary.label}
+                </a>
+                <a class="btn btn-outline" href="#contact">
+                  Me contacter
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    ))
+  }
+
+  <button class="icon-btn hero__arrow hero__arrow--prev" type="button" aria-label="Diapositive précédente" data-prev>
+    <Icon name="left" />
+  </button>
+  <button class="icon-btn hero__arrow hero__arrow--next" type="button" aria-label="Diapositive suivante" data-next>
+    <Icon name="right" />
+  </button>
+
+  <div class="hero__controls">
+    {
+      slides.map((slide, i) => (
+        <button
+          class="hero__dot"
+          type="button"
+          aria-label={`Afficher : ${slide.title}`}
+          aria-current={i === 0 ? "true" : "false"}
+          data-dot={i}
+        />
+      ))
+    }
+    <button class="hero__toggle" type="button" aria-label="Mettre le défilement en pause" data-toggle>
+      <Icon name="pause" class="icon-pause" />
+      <Icon name="play" class="icon-play" />
+    </button>
+  </div>
+</section>
+
+<script>
+  const hero = document.querySelector<HTMLElement>("[data-hero]");
+
+  if (hero) {
+    const DURATION = 7000;
+    hero.style.setProperty("--slide-ms", `${DURATION}ms`);
+
+    const slides = [...hero.querySelectorAll<HTMLElement>("[data-slide]")];
+    const dots = [...hero.querySelectorAll<HTMLButtonElement>("[data-dot]")];
+    const toggle = hero.querySelector<HTMLButtonElement>("[data-toggle]")!;
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let index = 0;
+    let playing = !reduceMotion;
+    let timer: number | undefined;
+
+    const setPlaying = (value: boolean) => {
+      playing = value;
+      hero.classList.toggle("is-playing", playing);
+      hero.classList.toggle("is-paused", !playing);
+      toggle.setAttribute("aria-label", playing ? "Mettre le défilement en pause" : "Reprendre le défilement");
+      schedule();
+    };
+
+    const show = (next: number) => {
+      index = (next + slides.length) % slides.length;
+      slides.forEach((slide, i) => {
+        const active = i === index;
+        slide.classList.toggle("is-active", active);
+        slide.setAttribute("aria-hidden", String(!active));
+        slide.inert = !active;
+      });
+      dots.forEach((dot, i) => dot.setAttribute("aria-current", String(i === index)));
+      // relance l'animation de la barre de progression
+      hero.classList.remove("is-playing");
+      void hero.offsetWidth;
+      hero.classList.toggle("is-playing", playing);
+      schedule();
+    };
+
+    function schedule() {
+      window.clearTimeout(timer);
+      if (playing && !document.hidden) {
+        timer = window.setTimeout(() => show(index + 1), DURATION);
+      }
+    }
+
+    hero.querySelector("[data-prev]")?.addEventListener("click", () => show(index - 1));
+    hero.querySelector("[data-next]")?.addEventListener("click", () => show(index + 1));
+    dots.forEach((dot, i) => dot.addEventListener("click", () => show(i)));
+    toggle.addEventListener("click", () => setPlaying(!playing));
+    document.addEventListener("visibilitychange", schedule);
+
+    // Glisser du doigt pour changer de diapositive
+    let startX = 0;
+    let startY = 0;
+    hero.addEventListener(
+      "touchstart",
+      (e) => {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      },
+      { passive: true },
+    );
+    hero.addEventListener("touchend", (e) => {
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) show(index + (dx < 0 ? 1 : -1));
+    });
+
+    // Les images des diapositives cachées ne se chargent qu'une fois la page affichée
+    const hydrate = () => {
+      hero.querySelectorAll<HTMLElement>("[data-srcset]").forEach((el) => {
+        el.setAttribute("srcset", el.dataset.srcset!);
+        el.removeAttribute("data-srcset");
+      });
+      hero.querySelectorAll<HTMLImageElement>("img[data-src]").forEach((img) => {
+        img.src = img.dataset.src!;
+        img.removeAttribute("data-src");
+      });
+    };
+    if (document.readyState === "complete") setTimeout(hydrate, 200);
+    else window.addEventListener("load", () => setTimeout(hydrate, 200), { once: true });
+
+    setPlaying(playing);
+  }
+</script>

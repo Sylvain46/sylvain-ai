@@ -1,11 +1,11 @@
+# dépendances et builds
 node_modules/
-.next/
-out/
-.pnpm-store/
-tsconfig.tsbuildinfo
+dist/
+.astro/
+.wrangler/
+
+# systèmes
 .DS_Store
 .env
-.env.local
-.env*
-
+.env.*
 !.env.example
