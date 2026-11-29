@@ -862,11 +862,24 @@ p {
   text-align: center;
 }
 
+/* Le mot et la photo partagent une grille : la photo remonte sur le bas des lettres,
+   et une copie du mot en fondu passe par-dessus la photo. */
+.panel__stage {
+  display: grid;
+  grid-template-areas:
+    "word"
+    "card";
+  justify-items: center;
+  width: 100%;
+  font-size: clamp(3rem, 16vw, 21rem);
+}
+
 .panel__word {
+  grid-area: word;
   position: relative;
   z-index: 0;
   margin: 0;
-  font-size: clamp(3rem, 16vw, 21rem);
+  font-size: 1em;
   font-weight: 650;
   letter-spacing: -0.065em;
   line-height: 0.8;
@@ -877,16 +890,25 @@ p {
   padding-right: 0.065em;
 }
 
+.panel__word--glass {
+  z-index: 2;
+  color: #fff;
+  opacity: 0.55;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
 .panel__card {
+  grid-area: card;
   position: relative;
   z-index: 1;
   display: block;
-  width: min(78vw, 420px);
-  aspect-ratio: 4 / 5;
-  margin-top: -0.3em;
+  width: 100%;
+  max-width: 720px;
+  aspect-ratio: 3 / 2;
+  margin-top: -0.24em;
   border-radius: var(--radius-lg);
   overflow: hidden;
-  font-size: clamp(3rem, 16vw, 21rem);
   box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.8);
 }
 
@@ -955,15 +977,26 @@ p {
     padding-bottom: 88px;
   }
 
+  /* --d : écart du panneau par rapport au centre de l'écran (0 = centré, 1 = un écran à droite) */
+  .univers.is-horizontal .panel {
+    --d: calc(var(--i) - var(--p, 0) * (var(--panels) - 1));
+  }
+
+  .univers.is-horizontal .panel__stage {
+    font-size: min(15vw, 26vh);
+  }
+
+  /* Le mot glisse plus vite que la photo, comme sur le modèle */
   .univers.is-horizontal .panel__word {
-    font-size: min(16vw, 28vh);
+    transform: translate3d(calc(var(--d) * 24vw), 0, 0);
+    will-change: transform;
   }
 
   .univers.is-horizontal .panel__card {
-    width: auto;
-    height: 42vh;
-    margin-top: -0.4em;
-    font-size: min(16vw, 28vh);
+    width: min(64vw, calc(46vh * 16 / 9));
+    max-width: none;
+    aspect-ratio: 16 / 9;
+    margin-top: -0.3em;
   }
 
   .univers.is-horizontal .panel__info {

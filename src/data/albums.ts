@@ -23,6 +23,10 @@ export type Album = {
   category: string;
   description: string;
   cover: Photo;
+  /** Photo horizontale de l'accueil, derrière laquelle passe le nom géant */
+  wide: Photo;
+  /** Cadrage de la photo horizontale (object-position), ex. "50% 30%" */
+  widePosition: string;
   photos: Photo[];
 };
 
@@ -111,8 +115,8 @@ export function photo(file: string): Photo {
   return { file, image: entry[1].default, alt: alts[file] ?? "" };
 }
 
-function album(def: Omit<Album, "photos" | "cover"> & { cover: string }): Album {
-  return { ...def, cover: photo(def.cover), photos: photosIn(def.slug) };
+function album(def: Omit<Album, "photos" | "cover" | "wide"> & { cover: string; wide: string }): Album {
+  return { ...def, cover: photo(def.cover), wide: photo(def.wide), photos: photosIn(def.slug) };
 }
 
 export const albums: Album[] = [
@@ -123,6 +127,8 @@ export const albums: Album[] = [
     category: "Paysage, wildlife & street",
     description: "Là où le monde s'étire comme une séquence sans fin.",
     cover: "aventure/dsc02259.jpg",
+    wide: "aventure/dsc08427.jpg",
+    widePosition: "50% 40%",
   }),
   album({
     slug: "portraits",
@@ -131,6 +137,8 @@ export const albums: Album[] = [
     category: "Émotions brutes",
     description: "Quand les regards portent des histoires que les mots ne disent pas.",
     cover: "portraits/dsc04413.jpg",
+    wide: "portraits/dsc02899.jpg",
+    widePosition: "50% 30%",
   }),
   album({
     slug: "sport",
@@ -139,6 +147,8 @@ export const albums: Album[] = [
     category: "Tension et adrénaline",
     description: "La puissance en action, l'adrénaline comme langage, dans une immersion continue.",
     cover: "sport/sport-10.jpg",
+    wide: "sport/sport-10.jpg",
+    widePosition: "50% 30%",
   }),
   album({
     slug: "mecanique",
@@ -147,6 +157,8 @@ export const albums: Album[] = [
     category: "Élégance et brutalité",
     description: "Des corps mécaniques façonnés par la vitesse et la tension de l'asphalte.",
     cover: "mecanique/dsc00012.jpg",
+    wide: "mecanique/dsc06854.jpg",
+    widePosition: "50% 60%",
   }),
 ];
 

@@ -1,6 +1,7 @@
 ---
-// Les quatre univers : nom géant derrière la photo de couverture.
-// Sur grand écran, le défilement vertical fait glisser les panneaux de côté.
+// Les quatre univers : nom géant qui passe derrière (et en fondu à travers) une photo horizontale.
+// Sur grand écran, le défilement vertical fait glisser les panneaux de côté,
+// et les noms glissent un peu plus vite que les photos.
 import Photo from "../Photo.astro";
 import { albums, photoCount } from "../../data/albums";
 ---
@@ -10,19 +11,31 @@ import { albums, photoCount } from "../../data/albums";
   <div class="univers__sticky">
     <div class="univers__track" data-track>
       {
-        albums.map((album) => (
-          <article class="panel" id={`univers-${album.slug}`} aria-labelledby={`panel-${album.slug}`}>
-            <h3 class="panel__word" id={`panel-${album.slug}`} aria-label={album.title}>
-              {album.name}
-            </h3>
-            <a class="panel__card" href={`/portfolio/${album.slug}/`} tabindex="-1" aria-hidden="true">
-              <Photo
-                image={album.cover.image}
-                alt=""
-                sizes="(min-width: 900px) 40vh, 78vw"
-                widths={[400, 640, 900]}
-              />
-            </a>
+        albums.map((album, i) => (
+          <article
+            class="panel"
+            id={`univers-${album.slug}`}
+            aria-labelledby={`panel-${album.slug}`}
+            style={`--i: ${i};`}
+          >
+            <div class="panel__stage">
+              <h3 class="panel__word" id={`panel-${album.slug}`} aria-label={album.title}>
+                {album.name}
+              </h3>
+              <a class="panel__card" href={`/portfolio/${album.slug}/`} tabindex="-1" aria-hidden="true">
+                <Photo
+                  image={album.wide.image}
+                  alt=""
+                  position={album.widePosition}
+                  sizes="(min-width: 900px) 64vw, 92vw"
+                  widths={[640, 960, 1280, 1600]}
+                />
+              </a>
+              {/* Même mot, en fondu par-dessus la photo : il semble passer à travers */}
+              <span class="panel__word panel__word--glass" aria-hidden="true">
+                {album.name}
+              </span>
+            </div>
             <div class="panel__info">
               <p class="title">{album.description}</p>
               <p class="meta">
