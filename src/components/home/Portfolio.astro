@@ -1,0 +1,50 @@
+---
+import Photo from "../Photo.astro";
+import { albums, totalPhotos } from "../../data/albums";
+import { ui, routes, type Lang } from "../../i18n";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const pad = (n: number) => String(n).padStart(2, "0");
+---
+
+<section class="section" id={t.sections.portfolio} aria-labelledby="portfolio-title">
+  <div class="section__head">
+    <h2 class="section__label" id="portfolio-title"><span aria-hidden="true">/ </span>{t.portfolio}</h2>
+    <p class="section__lead">{t.portfolioLead}</p>
+    <p class="section__count">{t.photos(totalPhotos)}</p>
+  </div>
+
+  <ul class="covers" role="list">
+    {
+      albums.map((album, i) => (
+        <li class="reveal" style={`--delay: ${i * 120}ms`}>
+          <a
+            class="cover"
+            href={routes.album(lang, album.slug)}
+            aria-label={t.openAlbum(album.name[lang], album.photos.length)}
+            data-af={t.afView}
+          >
+            <Photo
+              image={album.cover.image}
+              alt=""
+              sizes="(min-width: 761px) 32vw, 100vw"
+              widths={[480, 720, 1000, 1400]}
+              position={album.coverPosition}
+            />
+            <span class="cover__name" aria-hidden="true">
+              / {album.name[lang]}
+            </span>
+            <span class="cover__meta" aria-hidden="true">
+              {pad(i + 1)} — {t.photos(album.photos.length)}
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>

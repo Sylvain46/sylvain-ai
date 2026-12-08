@@ -1,9 +1,9 @@
 // @ts-check
 import { defineConfig } from "astro/config";
 
-// `site` sera remplacé par le vrai nom de domaine au moment de la mise en ligne.
+// Adresse du site en ligne (sert aux liens canoniques, au plan du site et aux partages).
 export default defineConfig({
-  site: "https://sylvain-ai.pages.dev",
+  site: "https://sylvain-as.com",
   trailingSlash: "always",
   build: { format: "directory" },
   devToolbar: { enabled: false },

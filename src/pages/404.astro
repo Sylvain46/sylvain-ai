@@ -1,14 +1,21 @@
 ---
+// Page d'erreur commune aux deux langues : le texte anglais suit le français.
 import Base from "../layouts/Base.astro";
+import { ui, routes } from "../i18n";
+
+const fr = ui.fr;
+const en = ui.en;
 ---
 
-<Base title="Page introuvable" noindex>
-  <section class="not-found shell">
-    <p class="not-found__word" aria-hidden="true">404</p>
-    <h1 class="title">Cette page n'existe pas ou a été déplacée.</h1>
-    <div class="btn-row" style="justify-content: center;">
-      <a class="btn btn-light" href="/">Retour à l'accueil</a>
-      <a class="btn btn-outline" href="/#univers">Voir le portfolio</a>
-    </div>
-  </section>
+<Base lang="fr" title={`${fr.notFoundTitle} — Sylvain AI`} alternate={routes.home("en")} noindex>
+  <div class="page notfound">
+    <p class="notfound__code" aria-hidden="true">404</p>
+    <h1 class="notfound__title">{fr.notFoundTitle}</h1>
+    <p class="notfound__text">{fr.notFound}</p>
+    <p class="notfound__text" lang="en">{en.notFound}</p>
+    <p class="notfound__links">
+      <a class="slash" href={routes.home("fr")}><span aria-hidden="true">/ </span>{fr.backHome}</a>
+      <a class="slash" href={routes.home("en")} lang="en" hreflang="en"><span aria-hidden="true">/ </span>{en.backHome}</a>
+    </p>
+  </div>
 </Base>

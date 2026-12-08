@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://sylvain-as.com/sitemap.xml

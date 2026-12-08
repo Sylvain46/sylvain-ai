@@ -1,54 +1,70 @@
 ---
-// À propos : une mosaïque de cartes arrondies, portrait en hauteur, texte et deux photos.
 import Photo from "../Photo.astro";
-import { photo } from "../../data/albums";
+import { portraits } from "../../data/albums";
 import { site } from "../../data/site";
+import { ui, type Lang } from "../../i18n";
 
-const portrait = photo("apropos/sylvain.jpg");
-const first = photo("aventure/dsc08263.jpg");
-const second = photo("mecanique/dsc08058.jpg");
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
 ---
 
-<section class="section about" id="a-propos" aria-labelledby="about-title">
-  <div class="shell">
-    <div class="bento">
-      <figure class="bento__card bento__portrait">
+<section class="section about" id={t.sections.about} aria-labelledby="about-title">
+  <div class="about__photo reveal" data-portraits>
+    {
+      portraits.map((p, i) => (
         <Photo
-          image={portrait.image}
-          alt={portrait.alt}
-          sizes="(min-width: 960px) 32vw, 92vw"
-          widths={[480, 800, 1200]}
-          position="50% 30%"
+          image={p.image}
+          alt={p.alt[lang]}
+          sizes="(min-width: 761px) 34vw, 100vw"
+          widths={[480, 720, 1000]}
+          position="50% 25%"
+          class={i === 0 ? "is-on" : undefined}
         />
-        <figcaption class="bento__label">
-          <strong>{site.name}</strong>
-          <span>{site.role}</span>
-        </figcaption>
-      </figure>
-
-      <div class="bento__card bento__text">
-        <p class="eyebrow">À propos</p>
-        <h2 class="headline" id="about-title">Ce qui m'attire, ce n'est pas le parfait, mais le vrai.</h2>
-        <div class="about__text">
-          <p>
-            Photographe d'aventure et de voyage, de sport et de sport mécanique, je construis des images comme des
-            fragments de cinéma : brutes, intenses et profondément humaines.
-          </p>
-          <p>
-            L'émotion spontanée, l'énergie d'un moment vécu, la beauté naturelle d'un instant qui ne se rejouera
-            jamais. Créer une image, pour moi, c'est faire ressentir une atmosphère avant même qu'on la regarde
-            vraiment.
-          </p>
-        </div>
-        <a class="btn btn-light" href="#contact">Travailler ensemble</a>
-      </div>
-
-      <div class="bento__card bento__photo">
-        <Photo image={first.image} alt={first.alt} sizes="(min-width: 960px) 32vw, 46vw" position="50% 45%" />
-      </div>
-      <div class="bento__card bento__photo">
-        <Photo image={second.image} alt={second.alt} sizes="(min-width: 960px) 32vw, 46vw" position="50% 50%" />
-      </div>
-    </div>
+      ))
+    }
   </div>
+
+  <div class="about__bio">
+    <p class="section__label"><span aria-hidden="true">/ </span>{t.about}</p>
+    <h2 class="about__name" id="about-title">{site.name}</h2>
+    {t.bio.map((text) => <p class="about__text">{text}</p>)}
+  </div>
+
+  <ul class="about__facts" role="list">
+    {
+      t.facts.map(([label, value]) => (
+        <li>
+          <span class="about__fact-label">{label}</span>
+          {value}
+        </li>
+      ))
+    }
+  </ul>
 </section>
+
+<script>
+  // Les trois portraits se succèdent en fondu, seulement quand la section est visible
+  const frame = document.querySelector<HTMLElement>("[data-portraits]");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (frame && !still) {
+    const pics = [...frame.querySelectorAll("picture")];
+    let i = 0;
+    let timer: number | undefined;
+    const step = () => {
+      pics[i].classList.remove("is-on");
+      i = (i + 1) % pics.length;
+      pics[i].classList.add("is-on");
+    };
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !timer) timer = window.setInterval(step, 4000);
+      else if (!entry.isIntersecting && timer) {
+        clearInterval(timer);
+        timer = undefined;
+      }
+    }).observe(frame);
+  }
+</script>

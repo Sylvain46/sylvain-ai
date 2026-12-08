@@ -1,0 +1,111 @@
+---
+// Mentions légales reprises du site de Sylvain. Si l'hébergement change (OVH aujourd'hui),
+// mettre à jour la rubrique « Hébergeur / Hosting ».
+import Base from "../../layouts/Base.astro";
+import { site } from "../../data/site";
+import { ui, routes, type Lang } from "../../i18n";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const other: Lang = lang === "fr" ? "en" : "fr";
+const a = site.address;
+---
+
+<Base lang={lang} title={t.legalTitle} description={t.legalDescription} alternate={routes.legal(other)}>
+  <article class="page legal">
+    <a class="slash" href={routes.home(lang)}><span aria-hidden="true">/ </span>{t.backHome}</a>
+    <h1 class="legal__title">{t.legal}</h1>
+
+    {
+      lang === "fr" ? (
+        <>
+          <h2><span aria-hidden="true">/ </span>Éditeur du site</h2>
+          <p>
+            {site.name}, photographe — micro-entreprise (entrepreneur individuel).
+            <br />
+            {a.street}, {a.postalCode} {a.city}, {a.region}.
+            <br />
+            SIRET : {site.siret}.
+          </p>
+          <p>Contact : <a href={`tel:${site.phoneIntl}`}>{site.phone}</a> · <a href={`mailto:${site.email}`}>{site.email}</a></p>
+          <p>Directeur de la publication : {site.name}.</p>
+
+          <h2><span aria-hidden="true">/ </span>Hébergeur</h2>
+          <p>
+            OVH SAS, 2 rue Kellermann, 59100 Roubaix, France — <a href="https://www.ovhcloud.com" rel="noopener">ovhcloud.com</a>.
+          </p>
+
+          <h2><span aria-hidden="true">/ </span>Propriété intellectuelle</h2>
+          <p>
+            © {site.name} — tous droits réservés. L'ensemble des photographies, vidéos et textes de ce site est protégé par le droit
+            d'auteur. Toute reproduction, représentation ou diffusion, totale ou partielle, sans autorisation écrite préalable est
+            interdite.
+          </p>
+
+          <h2><span aria-hidden="true">/ </span>Données personnelles</h2>
+          <p>
+            Le formulaire de contact transmet par e-mail à {site.name} le nom, l'adresse e-mail, le type de projet et le message que
+            vous saisissez ; ils ne sont enregistrés dans aucune base de données du site. Ils sont utilisés uniquement pour répondre à
+            votre demande, par {site.name}, responsable du traitement, et conservés le temps nécessaire à cet échange.
+          </p>
+          <p>Ce site n'utilise aucun cookie, ni de suivi ni de mesure d'audience.</p>
+          <p>
+            Vous disposez d'un droit d'accès, de rectification, d'effacement et d'opposition : écrivez à <a href={`mailto:${site.email}`}>{site.email}</a>. Vous pouvez aussi saisir
+            la CNIL (<a href="https://www.cnil.fr" rel="noopener">cnil.fr</a>).
+          </p>
+
+          <h2><span aria-hidden="true">/ </span>Droit à l'image</h2>
+          <p>
+            Si vous figurez sur une photographie et souhaitez qu'elle soit retirée, écrivez à <a href={`mailto:${site.email}`}>{site.email}</a> : la demande sera traitée dans les
+            meilleurs délais.
+          </p>
+        </>
+      ) : (
+        <>
+          <h2><span aria-hidden="true">/ </span>Publisher</h2>
+          <p>
+            {site.name}, photographer — micro-enterprise (sole proprietor).
+            <br />
+            {a.street}, {a.postalCode} {a.city}, {a.region}, France.
+            <br />
+            SIRET: {site.siret}.
+          </p>
+          <p>Contact: <a href={`tel:${site.phoneIntl}`}>{site.phone}</a> · <a href={`mailto:${site.email}`}>{site.email}</a></p>
+          <p>Publication director: {site.name}.</p>
+
+          <h2><span aria-hidden="true">/ </span>Hosting</h2>
+          <p>
+            OVH SAS, 2 rue Kellermann, 59100 Roubaix, France — <a href="https://www.ovhcloud.com" rel="noopener">ovhcloud.com</a>.
+          </p>
+
+          <h2><span aria-hidden="true">/ </span>Intellectual property</h2>
+          <p>
+            © {site.name} — all rights reserved. All photographs, videos and texts on this site are protected by copyright. Any
+            reproduction, representation or distribution, in whole or in part, without prior written permission is prohibited.
+          </p>
+
+          <h2><span aria-hidden="true">/ </span>Personal data</h2>
+          <p>
+            The contact form sends the name, e-mail address, project type and message you enter to {site.name} by e-mail; they are not
+            stored in any database of the site. They are used only to answer your request, by {site.name}, the data controller, and kept
+            for as long as needed for that exchange.
+          </p>
+          <p>This site uses no cookies, neither for tracking nor for analytics.</p>
+          <p>
+            You have the right to access, rectify, erase and object: write to <a href={`mailto:${site.email}`}>{site.email}</a>. You may also contact the CNIL
+            (<a href="https://www.cnil.fr" rel="noopener">cnil.fr</a>).
+          </p>
+
+          <h2><span aria-hidden="true">/ </span>Image rights</h2>
+          <p>
+            If you appear in a photograph and would like it removed, write to <a href={`mailto:${site.email}`}>{site.email}</a>: your request will be handled as soon as possible.
+          </p>
+        </>
+      )
+    }
+  </article>
+</Base>

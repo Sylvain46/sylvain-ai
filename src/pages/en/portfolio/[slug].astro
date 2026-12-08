@@ -1,0 +1,12 @@
+---
+import AlbumPage from "../../../components/pages/AlbumPage.astro";
+import { albums, type Album } from "../../../data/albums";
+
+export function getStaticPaths() {
+  return albums.map((album) => ({ params: { slug: album.slug }, props: { album } }));
+}
+
+const { album } = Astro.props as { album: Album };
+---
+
+<AlbumPage lang="en" album={album} />

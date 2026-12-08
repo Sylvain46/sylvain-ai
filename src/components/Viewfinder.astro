@@ -1,0 +1,58 @@
+---
+// Curseur « viseur » repris du site de Sylvain : des coins d'autofocus suivent la souris
+// et font la mise au point sur les photos. Contrairement à l'original, il n'apparaît
+// qu'au survol des photos (le curseur normal reste partout ailleurs) et seulement
+// avec une souris.
+---
+
+<div class="af" aria-hidden="true" data-af-cursor><i></i><b>AF</b></div>
+
+<script>
+  const cursor = document.querySelector<HTMLElement>("[data-af-cursor]");
+  const fine = matchMedia("(hover: hover) and (pointer: fine)");
+
+  if (cursor && fine.matches) {
+    document.documentElement.classList.add("has-af");
+    const label = cursor.querySelector("b")!;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let x = 0, y = 0, cx = 0, cy = 0, running = false;
+
+    const loop = () => {
+      cx += (x - cx) * (still ? 1 : 0.22);
+      cy += (y - cy) * (still ? 1 : 0.22);
+      cursor.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+      if (Math.abs(x - cx) > 0.1 || Math.abs(y - cy) > 0.1) requestAnimationFrame(loop);
+      else running = false;
+    };
+
+    document.addEventListener("pointermove", (e) => {
+      x = e.clientX;
+      y = e.clientY;
+      if (!running) {
+        running = true;
+        requestAnimationFrame(loop);
+      }
+    });
+
+    document.addEventListener("pointerover", (e) => {
+      const target = (e.target as Element).closest<HTMLElement>("[data-af]");
+      if (target) {
+        if (!cursor.classList.contains("is-on")) {
+          cx = x;
+          cy = y;
+          cursor.classList.remove("is-focus");
+          void cursor.offsetWidth;
+          cursor.classList.add("is-focus");
+        }
+        label.textContent = `AF · ${target.dataset.af}`;
+        cursor.classList.add("is-on");
+      } else {
+        cursor.classList.remove("is-on");
+      }
+    });
+
+    document.addEventListener("pointerdown", () => cursor.classList.add("is-snap"));
+    document.addEventListener("pointerup", () => cursor.classList.remove("is-snap"));
+    document.addEventListener("pointerleave", () => cursor.classList.remove("is-on"));
+  }
+</script>

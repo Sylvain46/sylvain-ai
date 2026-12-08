@@ -1,0 +1,229 @@
+---
+import { getImage } from "astro:assets";
+import Base from "../../layouts/Base.astro";
+import Photo from "../Photo.astro";
+import { albums, type Album } from "../../data/albums";
+import { ui, routes, type Lang } from "../../i18n";
+
+interface Props {
+  lang: Lang;
+  album: Album;
+}
+
+const { lang, album } = Astro.props;
+const t = ui[lang];
+const other: Lang = lang === "fr" ? "en" : "fr";
+const name = album.name[lang];
+const next = albums[(albums.indexOf(album) + 1) % albums.length];
+
+// Grand format pour la visionneuse, chargé seulement à l'ouverture
+const large = await Promise.all(
+  album.photos.map(async (p) => {
+    const widths = [1280, 2048].filter((w) => w <= p.image.width);
+    const img = await getImage({ src: p.image, widths: widths.length ? widths : [p.image.width], format: "webp", quality: 80 });
+    return { src: img.src, srcset: img.srcSet.attribute };
+  }),
+);
+---
+
+<Base
+  lang={lang}
+  title={t.albumTitle(name)}
+  description={t.albumDescription(name, album.photos.length, album.description[lang])}
+  alternate={routes.album(other, album.slug)}
+  image={album.cover.image}
+>
+  <div class="page album">
+    <div class="album__bar">
+      <a class="slash" href={`${routes.home(lang)}#${t.sections.portfolio}`}><span aria-hidden="true">/ </span>{t.back}</a>
+      <nav class="album__tabs" aria-label={t.albumsNav}>
+        {
+          albums.map((a) => (
+            <a class="slash" href={routes.album(lang, a.slug)} aria-current={a.slug === album.slug ? "page" : undefined}>
+              <span aria-hidden="true">/ </span>
+              {a.name[lang]}
+            </a>
+          ))
+        }
+      </nav>
+    </div>
+
+    <header class="album__head">
+      <h1 class="album__title">{name}</h1>
+      <p class="album__count">{t.photos(album.photos.length)}</p>
+    </header>
+    <p class="album__lead">{album.description[lang]}</p>
+
+    <div class="gallery" data-gallery>
+      {
+        album.photos.map((p, i) => (
+          <div class="gallery__cell" data-ratio={p.image.height / p.image.width}>
+            <button
+              class="gallery__item"
+              type="button"
+              style={`aspect-ratio: ${p.image.width} / ${p.image.height}`}
+              data-index={i}
+              data-src={large[i].src}
+              data-srcset={large[i].srcset}
+              data-alt={p.alt[lang]}
+              aria-label={t.enlargePhoto(p.alt[lang] || `${name} ${i + 1}`)}
+              data-af={t.afEnlarge}
+            >
+              <Photo
+                image={p.image}
+                alt=""
+                sizes="(min-width: 1500px) 490px, (min-width: 761px) 32vw, 48vw"
+                widths={[360, 560, 800, 1100]}
+                priority={i < 3}
+              />
+            </button>
+          </div>
+        ))
+      }
+    </div>
+
+    <a class="next-album" href={routes.album(lang, next.slug)} data-af={t.afView}>
+      <Photo image={next.cover.image} alt="" sizes="100vw" widths={[800, 1280, 1800]} position={next.coverPosition} />
+      <span class="next-album__label">{t.nextAlbum}</span>
+      <span class="next-album__name"><span aria-hidden="true">/ </span>{next.name[lang]}</span>
+    </a>
+  </div>
+
+  <dialog class="lightbox" aria-label={`${t.viewer} — ${name}`} data-lightbox>
+    <div class="lightbox__stage" data-stage>
+      <img alt="" data-image />
+    </div>
+    <div class="lightbox__top">
+      <span data-counter></span>
+      <button class="slash" type="button" data-close><span aria-hidden="true">/ </span>{t.close}</button>
+    </div>
+    <p class="lightbox__caption" data-caption></p>
+    <button class="slash lightbox__nav lightbox__nav--prev" type="button" data-prev>
+      <span aria-hidden="true">/ </span>{t.prev}
+    </button>
+    <button class="slash lightbox__nav lightbox__nav--next" type="button" data-next>
+      <span aria-hidden="true">/ </span>{t.next}
+    </button>
+  </dialog>
+</Base>
+
+<script>
+  // Mosaïque : chaque photo va dans la colonne la plus courte, dans l'ordre choisi par Sylvain.
+  // Sans JavaScript, la galerie reste lisible en colonnes CSS.
+  const gallery = document.querySelector<HTMLElement>("[data-gallery]");
+  if (gallery) {
+    const items = [...gallery.querySelectorAll<HTMLElement>(".gallery__cell")];
+    const wide = matchMedia("(min-width: 761px)");
+    const layout = () => {
+      const n = wide.matches ? 3 : 2;
+      const cols = Array.from({ length: n }, () => {
+        const el = document.createElement("div");
+        el.className = "gallery__col";
+        return { el, height: 0 };
+      });
+      items.forEach((item) => {
+        const target = cols.reduce((a, b) => (b.height < a.height - 0.01 ? b : a));
+        target.el.append(item);
+        target.height += Number(item.dataset.ratio) || 1;
+      });
+      gallery.replaceChildren(...cols.map((c) => c.el));
+      gallery.classList.add("is-masonry");
+    };
+    layout();
+    wide.addEventListener("change", layout);
+
+    // Apparition des photos au fil du défilement
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("is-in");
+            io.unobserve(e.target);
+          }
+        }),
+      { rootMargin: "0px 0px -5% 0px" },
+    );
+    items.forEach((item) => io.observe(item));
+  }
+
+  // Visionneuse
+  const dialog = document.querySelector<HTMLDialogElement>("[data-lightbox]");
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>(".gallery__item")].sort(
+    (a, b) => Number(a.dataset.index) - Number(b.dataset.index),
+  );
+
+  if (dialog && buttons.length) {
+    const img = dialog.querySelector<HTMLImageElement>("[data-image]")!;
+    const counter = dialog.querySelector<HTMLElement>("[data-counter]")!;
+    const caption = dialog.querySelector<HTMLElement>("[data-caption]")!;
+    const stage = dialog.querySelector<HTMLElement>("[data-stage]")!;
+    const title = document.querySelector(".album__title")?.textContent ?? "";
+    let index = 0;
+    let opener: HTMLButtonElement | null = null;
+
+    const preload = (i: number) => {
+      const b = buttons[(i + buttons.length) % buttons.length];
+      const pre = new Image();
+      pre.sizes = "100vw";
+      pre.srcset = b.dataset.srcset!;
+      pre.src = b.dataset.src!;
+    };
+
+    const show = (i: number) => {
+      index = (i + buttons.length) % buttons.length;
+      const b = buttons[index];
+      img.classList.add("is-loading");
+      img.onload = () => img.classList.remove("is-loading");
+      img.sizes = "100vw";
+      img.srcset = b.dataset.srcset!;
+      img.src = b.dataset.src!;
+      img.alt = b.dataset.alt ?? "";
+      caption.textContent = b.dataset.alt ?? "";
+      counter.textContent = `${title} — ${index + 1} / ${buttons.length}`;
+      preload(index + 1);
+      preload(index - 1);
+    };
+
+    buttons.forEach((b) =>
+      b.addEventListener("click", () => {
+        opener = b;
+        show(Number(b.dataset.index));
+        dialog.showModal();
+      }),
+    );
+
+    dialog.addEventListener("close", () => {
+      // Revient sur la dernière photo affichée (après le retour de focus du navigateur)
+      requestAnimationFrame(() => (buttons[index] ?? opener)?.focus());
+    });
+    dialog.querySelector("[data-close]")?.addEventListener("click", () => dialog.close());
+    dialog.querySelector("[data-prev]")?.addEventListener("click", () => show(index - 1));
+    dialog.querySelector("[data-next]")?.addEventListener("click", () => show(index + 1));
+    dialog.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") show(index - 1);
+      if (e.key === "ArrowRight") show(index + 1);
+    });
+    stage.addEventListener("click", (e) => {
+      if (e.target === stage) dialog.close();
+    });
+
+    // Glisser du doigt : gauche/droite pour changer, vers le bas pour fermer
+    let startX = 0, startY = 0, pinching = false;
+    stage.addEventListener(
+      "touchstart",
+      (e) => {
+        pinching = e.touches.length > 1;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      },
+      { passive: true },
+    );
+    stage.addEventListener("touchend", (e) => {
+      if (pinching) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(index + (dx < 0 ? 1 : -1));
+      else if (dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.5) dialog.close();
+    });
+  }
+</script>

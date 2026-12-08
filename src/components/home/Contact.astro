@@ -1,107 +1,149 @@
 ---
+// Le formulaire garde les mêmes noms de champs que celui de sylvain-as.com (n, e, m, site, lang)
+// pour fonctionner avec son script contact.php. Si l'envoi échoue, la messagerie du visiteur
+// s'ouvre avec le message déjà rédigé.
 import Icon from "../Icon.astro";
-import { services, site } from "../../data/site";
+import { site } from "../../data/site";
+import { ui, type Lang } from "../../i18n";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+
+const socials = [
+  { label: "Instagram", href: site.instagram, icon: "instagram" },
+  { label: "LinkedIn", href: site.linkedin, icon: "linkedin" },
+  { label: "WhatsApp", href: site.whatsapp, icon: "whatsapp" },
+] as const;
 ---
 
-<section class="section contact" id="contact" aria-labelledby="contact-title">
-  <div class="shell">
-    <p class="eyebrow">Contact</p>
-    <h2 class="contact__title" id="contact-title">
-      Construisons quelque chose <span>de fort.</span>
-    </h2>
+<section class="section contact" id={t.sections.contact} aria-labelledby="contact-title">
+  <div class="contact__info">
+    <p class="section__label"><span aria-hidden="true">/ </span>{t.contact}</p>
+    <h2 class="contact__title" id="contact-title">{t.contactTitle}</h2>
+    <p class="contact__lead">{t.contactLead}</p>
 
-    <div class="contact__grid">
-      <div class="contact__intro">
-        <p class="lead">
-          Pour une série photo, un film d'aventure, un contenu de voyage ou un projet visuel plus
-          personnel, écrivez avec quelques mots sur l'histoire à raconter.
-        </p>
-        <a class="contact__mail" href={`mailto:${site.email}`}>
-          <span>{site.email}</span>
-          <Icon name="arrow" />
-        </a>
-        <a class="contact__social" href={site.instagram} target="_blank" rel="noopener noreferrer">
-          <Icon name="instagram" />
-          <span>
-            <strong>{site.instagramHandle}</strong>
-            <small>Suivre sur Instagram</small>
-          </span>
-        </a>
-      </div>
+    <a class="contact__big" href={`tel:${site.phoneIntl}`}>
+      <span class="contact__hint">{t.call}</span>
+      {site.phone}
+    </a>
+    <a class="contact__big" href={`mailto:${site.email}`}>
+      <span class="contact__hint">{t.write}</span>
+      {site.email}
+    </a>
 
-      <form class="form contact__form" data-contact-form novalidate>
-        <div class="form__row">
-          <div class="field">
-            <label for="contact-name">Nom</label>
-            <input id="contact-name" name="name" type="text" autocomplete="name" required />
-          </div>
-          <div class="field">
-            <label for="contact-email">Email</label>
-            <input id="contact-email" name="email" type="email" autocomplete="email" required />
-          </div>
-        </div>
-        <div class="field">
-          <label for="contact-service">Type de projet</label>
-          <select id="contact-service" name="service">
-            <option value="">Choisir…</option>
-            {services.map((s) => <option value={s.id}>{s.title}</option>)}
-            <option value="autre">Autre projet</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="contact-message">Votre projet</label>
-          <textarea id="contact-message" name="message" required placeholder="Le lieu, la date, l'ambiance recherchée…"></textarea>
-        </div>
-        <div class="form__foot">
-          <button class="btn btn-gold" type="submit">Envoyer</button>
-          <p class="form__note">Votre messagerie s'ouvre avec le message prêt à partir.</p>
-        </div>
-        <p class="form__status" role="status" aria-live="polite" data-status></p>
-      </form>
-    </div>
+    <ul class="social" role="list" aria-label={t.social}>
+      {
+        socials.map((s) => (
+          <li>
+            <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`${s.label} (${t.newTab})`}>
+              <Icon name={s.icon} />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
   </div>
+
+  <form
+    class="form"
+    action={site.contactEndpoint}
+    method="post"
+    novalidate
+    data-contact
+    data-email={site.email}
+    data-subject={t.formSubject}
+    data-sending={t.formSending}
+    data-ok={t.formOk}
+    data-mail={t.formMail}
+    data-invalid={t.formInvalid}
+    data-type-line={t.formTypeLine}
+  >
+    <input type="hidden" name="lang" value={lang} />
+
+    <div class="field">
+      <label for="f-name">{t.formName}</label>
+      <input id="f-name" name="n" autocomplete="name" required />
+    </div>
+
+    <div class="field">
+      <label for="f-email">{t.formEmail}</label>
+      <input id="f-email" type="email" name="e" autocomplete="email" inputmode="email" required />
+    </div>
+
+    <div class="field">
+      <label for="f-type">{t.formType}</label>
+      <select id="f-type" name="type">
+        <option value="">{t.formTypeEmpty}</option>
+        {t.formTypes.map(([value, label]) => <option value={value}>{label}</option>)}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="f-message">{t.formMessage}</label>
+      <textarea id="f-message" name="m" rows="5" placeholder={t.formPlaceholder} required></textarea>
+    </div>
+
+    <div class="hp" aria-hidden="true">
+      <label for="f-site">{t.formHoneypot}</label>
+      <input id="f-site" name="site" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <button class="form__submit slash" type="submit"><span aria-hidden="true">/ </span>{t.formSend}</button>
+    <p class="form__status" role="status" aria-live="polite" data-status></p>
+  </form>
 </section>
 
-<script define:vars={{ email: site.email, labels: Object.fromEntries(services.map((s) => [s.id, s.title])) }}>
-  // Version locale : le formulaire prépare un email dans la messagerie du visiteur.
-  // À la mise en ligne, il sera relié à une fonction Cloudflare pour un envoi direct.
-  const form = document.querySelector("[data-contact-form]");
-  const status = form?.querySelector("[data-status]");
-  const select = form?.querySelector("#contact-service");
+<script>
+  const form = document.querySelector<HTMLFormElement>("[data-contact]");
+  if (form) {
+    const status = form.querySelector<HTMLElement>("[data-status]")!;
+    const button = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
+    const d = form.dataset;
 
-  const preselect = (id) => {
-    if (select && id && [...select.options].some((o) => o.value === id)) select.value = id;
-  };
-
-  preselect(new URLSearchParams(location.search).get("service"));
-
-  document.querySelectorAll("[data-service]").forEach((tile) => {
-    tile.addEventListener("click", (event) => {
+    form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      preselect(tile.dataset.service);
-      document.querySelector("#contact")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-      setTimeout(() => form?.querySelector("#contact-name")?.focus({ preventScroll: true }), 600);
+      const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+
+      if (!form.checkValidity()) {
+        status.textContent = d.invalid!;
+        form.querySelector<HTMLElement>(":invalid")?.focus();
+        return;
+      }
+
+      const name = field("n").value.trim();
+      const email = field("e").value.trim();
+      const select = form.elements.namedItem("type") as HTMLSelectElement;
+      const type = select.value ? select.selectedOptions[0].text : "";
+      // Le type de projet est ajouté en tête du message : il arrive même si contact.php l'ignore
+      const message = (type ? `${d.typeLine} : ${type}\n\n` : "") + field("m").value.trim();
+
+      const viaMail = () => {
+        const body = `${message}\n\n${name}\n${email}`;
+        window.location.href = `mailto:${d.email}?subject=${encodeURIComponent(d.subject + name)}&body=${encodeURIComponent(body)}`;
+        status.textContent = d.mail!;
+      };
+
+      const data = new FormData(form);
+      data.set("m", message);
+      button.disabled = true;
+      status.textContent = d.sending!;
+
+      try {
+        const response = await fetch(form.action, { method: "POST", body: data, headers: { Accept: "application/json" } });
+        const json = await response.json();
+        if (json?.ok) {
+          status.textContent = d.ok!;
+          form.reset();
+        } else viaMail();
+      } catch {
+        viaMail();
+      } finally {
+        button.disabled = false;
+      }
     });
-  });
-
-  form?.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const data = new FormData(form);
-    const name = String(data.get("name") || "").trim();
-    const from = String(data.get("email") || "").trim();
-    const message = String(data.get("message") || "").trim();
-    const service = String(data.get("service") || "");
-
-    if (!name || !from || !message || !/^\S+@\S+\.\S+$/.test(from)) {
-      status.textContent = "Merci d'indiquer votre nom, un email valide et quelques mots sur votre projet.";
-      const firstInvalid = [...form.querySelectorAll("[required]")].find((el) => !String(el.value).trim() || (el.type === "email" && !/^\S+@\S+\.\S+$/.test(el.value)));
-      firstInvalid?.focus();
-      return;
-    }
-
-    const subject = `Projet ${labels[service] ?? ""} · ${name}`.replace(/\s+·/, " ·");
-    const body = `${message}\n\n${name}\n${from}`;
-    status.textContent = "Ouverture de votre messagerie…";
-    location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  });
+  }
 </script>

@@ -1,217 +1,171 @@
 ---
-// Carrousel plein écran : une diapositive par univers.
-import ArtPhoto from "../ArtPhoto.astro";
-import Icon from "../Icon.astro";
-import { photo } from "../../data/albums";
-import { site } from "../../data/site";
+// Accueil plein écran : l'image du premier clip s'affiche tout de suite, puis les clips
+// s'enchaînent en fondu. Chaque clip ne se charge qu'une fois le précédent lancé.
+// Pas de vidéo si le visiteur a demandé moins d'animations ou économise ses données.
+import type { ImageMetadata } from "astro";
+import Photo from "../Photo.astro";
+import { clips, site } from "../../data/site";
+import { ui, type Lang } from "../../i18n";
 
-const slides = [
-  {
-    id: "intro",
-    title: site.tagline,
-    sub: "Là où la nature s'ouvre, les corps vibrent, et où les machines rugissent.",
-    desktop: photo("aventure/dsc03151.jpg"),
-    mobile: photo("aventure/dsc02159.jpg"),
-    desktopPosition: "50% 60%",
-    mobilePosition: "50% 40%",
-    primary: { label: "Explorer le portfolio", href: "#univers" },
-  },
-  {
-    id: "portraits",
-    title: "Portraits",
-    sub: "Quand les regards portent des histoires que les mots ne disent pas.",
-    desktop: photo("portraits/dsc04565.jpg"),
-    mobile: photo("portraits/dsc04419.jpg"),
-    desktopPosition: "60% 45%",
-    mobilePosition: "50% 30%",
-    primary: { label: "Voir l'album", href: "/portfolio/portraits/" },
-  },
-  {
-    id: "sport",
-    title: "Sport",
-    sub: "La puissance en action, l'adrénaline comme langage.",
-    desktop: photo("sport/sport-03.jpg"),
-    mobile: photo("sport/sport-10.jpg"),
-    desktopPosition: "50% 58%",
-    mobilePosition: "50% 35%",
-    primary: { label: "Voir l'album", href: "/portfolio/sport/" },
-  },
-  {
-    id: "mecanique",
-    title: "Sport mécanique",
-    sub: "Des corps mécaniques façonnés par la vitesse et la tension de l'asphalte.",
-    desktop: photo("mecanique/dsc00065.jpg"),
-    mobile: photo("mecanique/dsc00059.jpg"),
-    desktopPosition: "50% 50%",
-    mobilePosition: "50% 50%",
-    primary: { label: "Voir l'album", href: "/portfolio/mecanique/" },
-  },
-];
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+
+const posters = import.meta.glob<{ default: ImageMetadata }>("../../assets/hero/*.jpg", { eager: true });
+const first = posters[`../../assets/hero/clip-${clips[0]}.jpg`].default;
+const sources = clips.map((n) => `/video/clip-${n}.mp4`);
+const pad = (n: number) => String(n).padStart(2, "0");
 ---
 
-<section class="hero is-playing" aria-roledescription="carrousel" aria-label="À la une" data-hero>
-  {
-    slides.map((slide, i) => (
-      <div
-        class:list={["hero__slide", { "is-active": i === 0 }]}
-        role="group"
-        aria-roledescription="diapositive"
-        aria-label={`${i + 1} sur ${slides.length}`}
-        aria-hidden={i === 0 ? "false" : "true"}
-        inert={i !== 0}
-        data-slide
-      >
-        <div class="hero__media">
-          <ArtPhoto
-            desktop={slide.desktop.image}
-            mobile={slide.mobile.image}
-            alt={slide.desktop.alt}
-            desktopPosition={slide.desktopPosition}
-            mobilePosition={slide.mobilePosition}
-            priority={i === 0}
-            defer={i !== 0}
-          />
-        </div>
-        <div class="hero__shade" />
-        <div class="hero__content">
-          <div class="shell">
-            <div class="hero__text">
-              {i === 0 ? (
-                <h1 class="hero__title">
-                  <span class="hero__kicker">
-                    {site.name} · {site.role}
-                  </span>
-                  {slide.title}
-                </h1>
-              ) : (
-                <h2 class="hero__title">{slide.title}</h2>
-              )}
-              <p class="hero__sub">{slide.sub}</p>
-              <div class="btn-row">
-                <a class="btn btn-light" href={slide.primary.href}>
-                  {slide.primary.label}
-                </a>
-                <a class="btn btn-outline" href="#contact">
-                  Me contacter
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    ))
-  }
+<section class="hero" aria-labelledby="hero-title" data-hero data-clips={JSON.stringify(sources)}>
+  <div class="hero__media" aria-hidden="true">
+    <Photo image={first} alt="" sizes="100vw" widths={[640, 960, 1280]} priority class="hero__poster" />
+    <video class="hero__video" muted playsinline preload="none" disablepictureinpicture disableremoteplayback data-video
+    ></video>
+    <video class="hero__video" muted playsinline preload="none" disablepictureinpicture disableremoteplayback data-video
+    ></video>
+  </div>
 
-  <button class="icon-btn hero__arrow hero__arrow--prev" type="button" aria-label="Diapositive précédente" data-prev>
-    <Icon name="left" />
-  </button>
-  <button class="icon-btn hero__arrow hero__arrow--next" type="button" aria-label="Diapositive suivante" data-next>
-    <Icon name="right" />
-  </button>
+  <p class="hero__clock">
+    <span class="sr-only">{t.clockLabel} :</span>
+    <time data-clock data-tz={site.timeZone} data-locale={lang === "fr" ? "fr-FR" : "en-GB"}>--:--:--</time>
+    <span class="hero__place" aria-hidden="true">{t.clockPlace}</span>
+  </p>
 
-  <div class="hero__controls">
-    {
-      slides.map((slide, i) => (
-        <button
-          class="hero__dot"
-          type="button"
-          aria-label={`Afficher : ${slide.title}`}
-          aria-current={i === 0 ? "true" : "false"}
-          data-dot={i}
-        />
-      ))
-    }
-    <button class="hero__toggle" type="button" aria-label="Mettre le défilement en pause" data-toggle>
-      <Icon name="pause" class="icon-pause" />
-      <Icon name="play" class="icon-play" />
-    </button>
+  <a class="hero__side" href={`#${t.sections.portfolio}`}><span aria-hidden="true">/ </span>{t.portfolio}</a>
+
+  <div class="hero__foot">
+    <p class="hero__kicker">{t.heroKicker}</p>
+    <h1 class="hero__title" id="hero-title">
+      <span class="sr-only">{site.name}, </span>
+      <span class="hero__line"><span>{t.heroTitle[0]}</span></span>{" "}
+      <span class="hero__line"><span>{t.heroTitle[1]}</span></span>
+    </h1>
+    <div class="hero__controls" data-controls hidden>
+      <span class="hero__count" aria-hidden="true"><span data-count>01</span> / {pad(clips.length)}</span>
+      <button class="slash" type="button" data-toggle data-pause={t.pause} data-play={t.play} data-pause-short={t.pauseShort} data-play-short={t.playShort}>
+        <span aria-hidden="true">/ </span><span aria-hidden="true" data-toggle-label>{t.pauseShort}</span>
+        <span class="sr-only" data-toggle-sr>{t.pause}</span>
+      </button>
+    </div>
   </div>
 </section>
 
 <script>
+  // Heure de Saint-Pierre (et non celle du visiteur)
+  const clock = document.querySelector<HTMLTimeElement>("[data-clock]");
+  if (clock) {
+    const format = new Intl.DateTimeFormat(clock.dataset.locale, {
+      timeZone: clock.dataset.tz,
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+    });
+    const tick = () => (clock.textContent = format.format(new Date()));
+    tick();
+    setInterval(tick, 1000);
+  }
+
   const hero = document.querySelector<HTMLElement>("[data-hero]");
+  const videos = [...document.querySelectorAll<HTMLVideoElement>("[data-video]")];
+  const controls = document.querySelector<HTMLElement>("[data-controls]");
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches || connection?.saveData;
 
-  if (hero) {
-    const DURATION = 7000;
-    hero.style.setProperty("--slide-ms", `${DURATION}ms`);
+  if (hero && controls && videos.length === 2 && !calm) {
+    const list: string[] = JSON.parse(hero.dataset.clips ?? "[]");
+    const count = controls.querySelector<HTMLElement>("[data-count]")!;
+    const toggle = controls.querySelector<HTMLButtonElement>("[data-toggle]")!;
+    const toggleLabel = toggle.querySelector<HTMLElement>("[data-toggle-label]")!;
+    const toggleSr = toggle.querySelector<HTMLElement>("[data-toggle-sr]")!;
+    const pad = (n: number) => String(n).padStart(2, "0");
 
-    const slides = [...hero.querySelectorAll<HTMLElement>("[data-slide]")];
-    const dots = [...hero.querySelectorAll<HTMLButtonElement>("[data-dot]")];
-    const toggle = hero.querySelector<HTMLButtonElement>("[data-toggle]")!;
-    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let current = 0; // vidéo visible (0 ou 1)
+    let index = 0; // clip en cours dans la liste
+    let pausedByUser = false;
+    let visible = true;
+    let switching = false;
 
-    let index = 0;
-    let playing = !reduceMotion;
-    let timer: number | undefined;
-
-    const setPlaying = (value: boolean) => {
-      playing = value;
-      hero.classList.toggle("is-playing", playing);
-      hero.classList.toggle("is-paused", !playing);
-      toggle.setAttribute("aria-label", playing ? "Mettre le défilement en pause" : "Reprendre le défilement");
-      schedule();
-    };
-
-    const show = (next: number) => {
-      index = (next + slides.length) % slides.length;
-      slides.forEach((slide, i) => {
-        const active = i === index;
-        slide.classList.toggle("is-active", active);
-        slide.setAttribute("aria-hidden", String(!active));
-        slide.inert = !active;
-      });
-      dots.forEach((dot, i) => dot.setAttribute("aria-current", String(i === index)));
-      // relance l'animation de la barre de progression
-      hero.classList.remove("is-playing");
-      void hero.offsetWidth;
-      hero.classList.toggle("is-playing", playing);
-      schedule();
-    };
-
-    function schedule() {
-      window.clearTimeout(timer);
-      if (playing && !document.hidden) {
-        timer = window.setTimeout(() => show(index + 1), DURATION);
+    const load = (video: HTMLVideoElement, clip: number) => {
+      const src = list[clip % list.length];
+      if (video.getAttribute("src") !== src) {
+        video.src = src;
+        video.preload = "auto";
+        video.load();
+      } else {
+        video.currentTime = 0;
       }
-    }
+    };
 
-    hero.querySelector("[data-prev]")?.addEventListener("click", () => show(index - 1));
-    hero.querySelector("[data-next]")?.addEventListener("click", () => show(index + 1));
-    dots.forEach((dot, i) => dot.addEventListener("click", () => show(i)));
-    toggle.addEventListener("click", () => setPlaying(!playing));
-    document.addEventListener("visibilitychange", schedule);
+    const play = (video: HTMLVideoElement) => video.play().catch(() => {});
 
-    // Glisser du doigt pour changer de diapositive
-    let startX = 0;
-    let startY = 0;
-    hero.addEventListener(
-      "touchstart",
-      (e) => {
-        startX = e.touches[0].clientX;
-        startY = e.touches[0].clientY;
-      },
-      { passive: true },
-    );
-    hero.addEventListener("touchend", (e) => {
-      const dx = e.changedTouches[0].clientX - startX;
-      const dy = e.changedTouches[0].clientY - startY;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) show(index + (dx < 0 ? 1 : -1));
+    const next = () => {
+      if (switching) return;
+      switching = true;
+      const from = videos[current];
+      const to = videos[1 - current];
+      let done = false;
+      const swap = () => {
+        if (done) return;
+        done = true;
+        to.classList.add("is-on");
+        from.classList.remove("is-on");
+        current = 1 - current;
+        index = (index + 1) % list.length;
+        count.textContent = pad(index + 1);
+        // Le clip d'après se charge pendant que celui-ci joue
+        setTimeout(() => {
+          from.pause();
+          load(from, index + 1);
+          switching = false;
+        }, 900);
+      };
+      to.addEventListener("playing", swap, { once: true });
+      play(to);
+      setTimeout(swap, 2500); // si le clip suivant tarde, on n'attend pas indéfiniment
+    };
+
+    videos.forEach((video, i) => {
+      video.addEventListener("ended", () => {
+        if (i === current) next();
+      });
     });
 
-    // Les images des diapositives cachées ne se chargent qu'une fois la page affichée
-    const hydrate = () => {
-      hero.querySelectorAll<HTMLElement>("[data-srcset]").forEach((el) => {
-        el.setAttribute("srcset", el.dataset.srcset!);
-        el.removeAttribute("data-srcset");
-      });
-      hero.querySelectorAll<HTMLImageElement>("img[data-src]").forEach((img) => {
-        img.src = img.dataset.src!;
-        img.removeAttribute("data-src");
-      });
-    };
-    if (document.readyState === "complete") setTimeout(hydrate, 200);
-    else window.addEventListener("load", () => setTimeout(hydrate, 200), { once: true });
+    // Premier clip : il apparaît en fondu dès qu'il joue, puis on prépare le deuxième
+    videos[0].addEventListener(
+      "playing",
+      () => {
+        videos[0].classList.add("is-on");
+        controls.hidden = false;
+        load(videos[1], 1);
+      },
+      { once: true },
+    );
+    load(videos[0], 0);
+    play(videos[0]);
 
-    setPlaying(playing);
+    const sync = () => {
+      const video = videos[current];
+      if (pausedByUser || !visible || document.hidden) video.pause();
+      else play(video);
+    };
+
+    toggle.addEventListener("click", () => {
+      pausedByUser = !pausedByUser;
+      toggleLabel.textContent = pausedByUser ? toggle.dataset.playShort! : toggle.dataset.pauseShort!;
+      toggleSr.textContent = pausedByUser ? toggle.dataset.play! : toggle.dataset.pause!;
+      sync();
+    });
+
+    // Économise la batterie : pause quand l'accueil n'est plus à l'écran
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    }).observe(hero);
+    document.addEventListener("visibilitychange", sync);
   }
 </script>
