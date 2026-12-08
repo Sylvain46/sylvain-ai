@@ -1,0 +1,31 @@
+---
+// Écrans Portfolio, À propos et Contact : une page chacun (adresse, titre et description
+// propres pour le référencement), affichée au-dessus de la vidéo assombrie.
+import Base from "../../layouts/Base.astro";
+import Portfolio from "../home/Portfolio.astro";
+import About from "../home/About.astro";
+import Contact from "../home/Contact.astro";
+import { albums, portraits } from "../../data/albums";
+import { ui, routes, type Lang } from "../../i18n";
+
+interface Props {
+  lang: Lang;
+  screen: "portfolio" | "about" | "contact";
+}
+
+const { lang, screen } = Astro.props;
+const t = ui[lang];
+const other: Lang = lang === "fr" ? "en" : "fr";
+
+const meta = {
+  portfolio: { title: t.portfolioTitle, description: t.portfolioDescription, image: albums[0].cover.image },
+  about: { title: t.aboutTitle, description: t.aboutDescription, image: portraits[0].image },
+  contact: { title: t.contactMetaTitle, description: t.contactDescription, image: undefined },
+}[screen];
+---
+
+<Base lang={lang} title={meta.title} description={meta.description} image={meta.image} alternate={routes[screen](other)} screen={screen}>
+  {screen === "portfolio" && <Portfolio lang={lang} />}
+  {screen === "about" && <About lang={lang} />}
+  {screen === "contact" && <Contact lang={lang} />}
+</Base>

@@ -1,10 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import Hero from "../home/Hero.astro";
-import Portfolio from "../home/Portfolio.astro";
-import About from "../home/About.astro";
-import Contact from "../home/Contact.astro";
-import { routes, type Lang } from "../../i18n";
+import { ui, routes, type Lang } from "../../i18n";
 
 interface Props {
   lang: Lang;
@@ -12,28 +9,20 @@ interface Props {
 
 const { lang } = Astro.props;
 const other: Lang = lang === "fr" ? "en" : "fr";
+const t = ui[lang];
+
+// Les anciennes ancres de l'accueil (#portfolio, #a-propos…) mènent aux nouveaux écrans
+const moved = {
+  [t.sections.portfolio]: routes.portfolio(lang),
+  [t.sections.about]: routes.about(lang),
+  [t.sections.contact]: routes.contact(lang),
+};
 ---
 
-<Base lang={lang} alternate={routes.home(other)} overlayHeader>
+<Base lang={lang} alternate={routes.home(other)} screen="home">
+  <script is:inline define:vars={{ moved }}>
+    const target = moved[location.hash.slice(1)];
+    if (target) location.replace(target);
+  </script>
   <Hero lang={lang} />
-  <Portfolio lang={lang} />
-  <About lang={lang} />
-  <Contact lang={lang} />
 </Base>
-
-<script>
-  // Apparition douce des blocs quand ils entrent à l'écran
-  const items = document.querySelectorAll(".reveal");
-  const io = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-in");
-          io.unobserve(entry.target);
-        }
-      });
-    },
-    { rootMargin: "0px 0px -8% 0px" },
-  );
-  items.forEach((el) => io.observe(el));
-</script>

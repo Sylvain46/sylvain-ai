@@ -1,23 +1,25 @@
 ---
 import Icon from "./Icon.astro";
 import { site } from "../data/site";
-import { ui, routes, type Lang } from "../i18n";
+import { ui, routes, type Lang, type Screen } from "../i18n";
 
 interface Props {
   lang: Lang;
   /** Même page dans l'autre langue */
   alternate: string;
+  screen: Screen;
 }
 
-const { lang, alternate } = Astro.props;
+const { lang, alternate, screen } = Astro.props;
 const t = ui[lang];
 const other: Lang = lang === "fr" ? "en" : "fr";
 const home = routes.home(lang);
 
+// Un écran par rubrique ; un album reste rattaché au portfolio
 const links = [
-  { label: t.portfolio, href: `${home}#${t.sections.portfolio}` },
-  { label: t.about, href: `${home}#${t.sections.about}` },
-  { label: t.contact, href: `${home}#${t.sections.contact}` },
+  { label: t.portfolio, href: routes.portfolio(lang), current: screen === "portfolio" ? "page" : screen === "album" ? "true" : undefined },
+  { label: t.about, href: routes.about(lang), current: screen === "about" ? "page" : undefined },
+  { label: t.contact, href: routes.contact(lang), current: screen === "contact" ? "page" : undefined },
 ];
 ---
 
@@ -32,7 +34,7 @@ const links = [
   <nav class="site-nav" aria-label={t.mainNav}>
     {
       links.map((link) => (
-        <a class="slash" href={link.href}>
+        <a class="slash" href={link.href} aria-current={link.current}>
           <span aria-hidden="true">/ </span>
           {link.label}
         </a>
@@ -61,7 +63,7 @@ const links = [
   <nav class="menu__links" aria-label={t.mainNav}>
     {
       links.map((link, i) => (
-        <a href={link.href} data-menu-close>
+        <a href={link.href} aria-current={link.current} data-menu-close>
           <span class="menu__num" aria-hidden="true">
             0{i + 1}
           </span>
@@ -73,6 +75,7 @@ const links = [
 
   <div class="menu__foot">
     <a class="slash" href={alternate} hreflang={other} lang={other}><span aria-hidden="true">/ </span>{t.other.name}</a>
+    <a class="slash" href={routes.legal(lang)} data-menu-close><span aria-hidden="true">/ </span>{t.legal}</a>
     <a class="slash" href={site.instagram} target="_blank" rel="noopener noreferrer">
       <span aria-hidden="true">/ </span>Instagram
     </a>
@@ -81,35 +84,41 @@ const links = [
 </dialog>
 
 <script>
-  // Fond de l'en-tête dès qu'on a quitté le haut de la page
-  const header = document.querySelector<HTMLElement>("[data-header]");
-  if (header) {
+  import { onScreen } from "../scripts/screen";
+
+  onScreen(() => {
+    // Fond de l'en-tête dès qu'on a quitté le haut de la page (écrans qui défilent)
+    const header = document.querySelector<HTMLElement>("[data-header]");
     let ticking = false;
     const update = () => {
-      header.classList.toggle("is-solid", window.scrollY > 24);
+      header?.classList.toggle("is-solid", window.scrollY > 24);
       ticking = false;
     };
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
     update();
-    window.addEventListener(
-      "scroll",
-      () => {
-        if (!ticking) {
-          ticking = true;
-          requestAnimationFrame(update);
-        }
-      },
-      { passive: true },
-    );
-  }
+    window.addEventListener("scroll", onScroll, { passive: true });
 
-  // Menu plein écran (mobile)
-  const menu = document.querySelector<HTMLDialogElement>("#menu");
-  const opener = document.querySelector<HTMLButtonElement>("[data-menu-open]");
-  if (menu && opener) {
-    opener.addEventListener("click", () => menu.showModal());
-    menu.querySelectorAll("[data-menu-close]").forEach((el) => el.addEventListener("click", () => menu.close()));
-    matchMedia("(min-width: 761px)").addEventListener("change", (event) => {
-      if (event.matches && menu.open) menu.close();
-    });
-  }
+    // Menu plein écran (mobile)
+    const menu = document.querySelector<HTMLDialogElement>("#menu");
+    const opener = document.querySelector<HTMLButtonElement>("[data-menu-open]");
+    const wide = matchMedia("(min-width: 761px)");
+    const onWide = (event: MediaQueryListEvent) => {
+      if (event.matches && menu?.open) menu.close();
+    };
+    if (menu && opener) {
+      opener.addEventListener("click", () => menu.showModal());
+      menu.querySelectorAll("[data-menu-close]").forEach((el) => el.addEventListener("click", () => menu.close()));
+      wide.addEventListener("change", onWide);
+    }
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      wide.removeEventListener("change", onWide);
+    };
+  });
 </script>

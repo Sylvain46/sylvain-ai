@@ -12,14 +12,14 @@ const { lang } = Astro.props;
 const t = ui[lang];
 ---
 
-<section class="section about" id={t.sections.about} aria-labelledby="about-title">
+<section class="about" aria-labelledby="about-title">
   <div class="about__photo reveal" data-portraits>
     {
       portraits.map((p, i) => (
         <Photo
           image={p.image}
           alt={p.alt[lang]}
-          sizes="(min-width: 761px) 34vw, 100vw"
+          sizes="(orientation: landscape) and (min-width: 761px) 40vw, 100vw"
           widths={[480, 720, 1000]}
           position="50% 25%"
           class={i === 0 ? "is-on" : undefined}
@@ -30,7 +30,7 @@ const t = ui[lang];
 
   <div class="about__bio">
     <p class="section__label"><span aria-hidden="true">/ </span>{t.about}</p>
-    <h2 class="about__name" id="about-title">{site.name}</h2>
+    <h1 class="about__name" id="about-title">{site.name}</h1>
     {t.bio.map((text) => <p class="about__text">{text}</p>)}
   </div>
 
@@ -47,10 +47,13 @@ const t = ui[lang];
 </section>
 
 <script>
-  // Les trois portraits se succèdent en fondu, seulement quand la section est visible
-  const frame = document.querySelector<HTMLElement>("[data-portraits]");
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (frame && !still) {
+  import { onScreen } from "../../scripts/screen";
+
+  // Les portraits se succèdent en fondu, seulement quand le cadre est visible
+  onScreen(() => {
+    const frame = document.querySelector<HTMLElement>("[data-portraits]");
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!frame || still) return;
     const pics = [...frame.querySelectorAll("picture")];
     let i = 0;
     let timer: number | undefined;
@@ -59,12 +62,17 @@ const t = ui[lang];
       i = (i + 1) % pics.length;
       pics[i].classList.add("is-on");
     };
-    new IntersectionObserver(([entry]) => {
+    const io = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting && !timer) timer = window.setInterval(step, 4000);
       else if (!entry.isIntersecting && timer) {
         clearInterval(timer);
         timer = undefined;
       }
-    }).observe(frame);
-  }
+    });
+    io.observe(frame);
+    return () => {
+      io.disconnect();
+      clearInterval(timer);
+    };
+  });
 </script>

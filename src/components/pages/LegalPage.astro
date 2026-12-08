@@ -15,7 +15,7 @@ const other: Lang = lang === "fr" ? "en" : "fr";
 const a = site.address;
 ---
 
-<Base lang={lang} title={t.legalTitle} description={t.legalDescription} alternate={routes.legal(other)}>
+<Base lang={lang} title={t.legalTitle} description={t.legalDescription} alternate={routes.legal(other)} screen="legal">
   <article class="page legal">
     <a class="slash" href={routes.home(lang)}><span aria-hidden="true">/ </span>{t.backHome}</a>
     <h1 class="legal__title">{t.legal}</h1>

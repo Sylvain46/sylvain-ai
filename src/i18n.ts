@@ -7,7 +7,13 @@ export const routes = {
   home: (lang: Lang) => (lang === "fr" ? "/" : "/en/"),
   album: (lang: Lang, slug: string) => (lang === "fr" ? `/portfolio/${slug}/` : `/en/portfolio/${slug}/`),
   legal: (lang: Lang) => (lang === "fr" ? "/mentions-legales/" : "/en/legal-notice/"),
+  portfolio: (lang: Lang) => (lang === "fr" ? "/portfolio/" : "/en/portfolio/"),
+  about: (lang: Lang) => (lang === "fr" ? "/a-propos/" : "/en/about/"),
+  contact: (lang: Lang) => (lang === "fr" ? "/contact/" : "/en/contact/"),
 };
+
+/** Écrans du site : chacun occupe la hauteur de la fenêtre, la vidéo restant en fond */
+export type Screen = "home" | "portfolio" | "about" | "contact" | "album" | "legal" | "notfound";
 
 const fr = {
   locale: "fr_FR",
@@ -60,6 +66,17 @@ const fr = {
   portfolioLead: "Trois univers, une même recherche : l’instant vrai.",
   photos: (n: number) => `${n} photos`,
   viewAlbum: "Voir l’album",
+  portfolioTitle: "Portfolio — Sylvain AI, photographe aventure, sport et portrait à La Réunion",
+  portfolioDescription: "Le portfolio de Sylvain AI, photographe à Saint-Pierre (La Réunion) : trois albums, aventure et voyage, sport, portrait.",
+  aboutTitle: "À propos — Sylvain AI, photographe et vidéaste à La Réunion",
+  aboutDescription: "Sylvain AI, photographe d’aventure, de voyage et de sport basé à Saint-Pierre, La Réunion : des images brutes, intenses et profondément humaines.",
+  contactMetaTitle: "Contact — Sylvain AI, photographe à Saint-Pierre, La Réunion",
+  contactDescription: "Contacter Sylvain AI pour un shooting, un film ou un contenu de voyage à La Réunion : téléphone, e-mail et formulaire.",
+  reel: (name: string, n: number) => `Album ${name}, ${n} photos, défilement horizontal`,
+  reelHint: "Faire défiler",
+  reelPosition: "Position dans l’album",
+  reelPrev: "Photos précédentes",
+  reelNext: "Photos suivantes",
 
   bio: [
     "Photographe d’aventure, de voyage et de sport, je construis des images comme des fragments de cinéma : brutes, intenses et profondément humaines.",
@@ -163,6 +180,17 @@ const en: Strings = {
   portfolioLead: "Three worlds, one pursuit: the real moment.",
   photos: (n: number) => `${n} photos`,
   viewAlbum: "View album",
+  portfolioTitle: "Portfolio — Sylvain AI, adventure, sport and portrait photographer in Réunion Island",
+  portfolioDescription: "The portfolio of Sylvain AI, photographer in Saint-Pierre, Réunion Island: three albums, adventure and travel, sport, portrait.",
+  aboutTitle: "About — Sylvain AI, photographer and filmmaker in Réunion Island",
+  aboutDescription: "Sylvain AI, adventure, travel and sports photographer based in Saint-Pierre, Réunion Island: raw, intense and deeply human images.",
+  contactMetaTitle: "Contact — Sylvain AI, photographer in Saint-Pierre, Réunion Island",
+  contactDescription: "Get in touch with Sylvain AI for a shoot, a film or travel content in Réunion Island: phone, email and contact form.",
+  reel: (name: string, n: number) => `${name} album, ${n} photos, horizontal scrolling`,
+  reelHint: "Scroll",
+  reelPosition: "Position in the album",
+  reelPrev: "Previous photos",
+  reelNext: "Next photos",
 
   bio: [
     "Adventure, travel and sports photographer, I build images like fragments of cinema: raw, intense and deeply human.",

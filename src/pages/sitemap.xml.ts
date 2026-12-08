@@ -7,6 +7,9 @@ export const GET: APIRoute = ({ site }) => {
   const url = (path: string) => new URL(path, site).href;
   const pairs: [string, string][] = [
     [routes.home("fr"), routes.home("en")],
+    [routes.portfolio("fr"), routes.portfolio("en")],
+    [routes.about("fr"), routes.about("en")],
+    [routes.contact("fr"), routes.contact("en")],
     ...albums.map((a): [string, string] => [routes.album("fr", a.slug), routes.album("en", a.slug)]),
     [routes.legal("fr"), routes.legal("en")],
   ];

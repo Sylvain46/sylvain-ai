@@ -11,13 +11,14 @@ const { lang, alternate } = Astro.props;
 const t = ui[lang];
 const other: Lang = lang === "fr" ? "en" : "fr";
 const year = new Date().getFullYear();
+// Une seule ligne discrète en bas de chaque écran, au-dessus de la vidéo
 ---
 
 <footer class="site-footer">
-  <p>© {year} {site.name} — {t.tagline}</p>
+  <p>© {year} {site.name}<span class="site-footer__tagline"> — {t.tagline}</span></p>
   <nav class="site-footer__links" aria-label={t.legal}>
     <a class="slash" href={routes.legal(lang)}><span aria-hidden="true">/ </span>{t.legal}</a>
-    <a class="slash" href={alternate} hreflang={other} lang={other}><span aria-hidden="true">/ </span>{t.other.name}</a>
-    <a class="slash" href="#contenu"><span aria-hidden="true">/ </span>{t.toTop}</a>
+    <a class="slash site-footer__lang" href={alternate} hreflang={other} lang={other}><span aria-hidden="true">/ </span>{t.other.name}</a>
+    <a class="slash site-footer__top" href="#contenu"><span aria-hidden="true">/ </span>{t.toTop}</a>
   </nav>
 </footer>

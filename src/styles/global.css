@@ -16,6 +16,9 @@
   --pad: 20px;
   --gap: 12px;
   --header-h: 64px;
+  --footer-h: calc(44px + env(safe-area-inset-bottom, 0px)); /* ligne du bas de chaque écran */
+  /* Hauteur disponible pour un écran entre l'en-tête et le pied de page */
+  --screen-h: calc(100svh - var(--footer-h));
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-io: cubic-bezier(0.76, 0, 0.24, 1);
   --font: "Inter Tight Variable", "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -246,10 +249,6 @@ h3 {
   transition: opacity 0.4s;
 }
 
-body:not(.has-overlay-header) .site-header::before {
-  display: none;
-}
-
 .site-header.is-solid {
   background: rgba(17, 17, 17, 0.86);
   -webkit-backdrop-filter: blur(14px);
@@ -398,27 +397,23 @@ body:not(.has-overlay-header) .site-header::before {
   font-size: 13px;
 }
 
-/* ---------- Accueil : vidéo ---------- */
+/* ---------- Scène : la vidéo derrière tous les écrans ---------- */
 
-.hero {
-  position: relative;
-  height: 100svh;
-  min-height: 540px;
+/* Comme sur le site d'origine, les clips tournent en fond de chaque écran. Un voile les
+   assombrit selon l'écran : plein cadre sur l'accueil, discret derrière le portfolio,
+   presque noir derrière une galerie pour laisser toute la place aux photos. */
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
   overflow: hidden;
   background: #1b1b1b;
-  color: #fff;
-  -webkit-user-select: none;
-  user-select: none;
+  pointer-events: none;
 }
 
-.hero__media {
-  position: absolute;
-  inset: 0;
-}
-
-.hero__poster,
-.hero__poster img,
-.hero__video {
+.stage__poster,
+.stage__poster img,
+.stage__video {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -426,17 +421,17 @@ body:not(.has-overlay-header) .site-header::before {
   object-fit: cover;
 }
 
-.hero__video {
+.stage__video {
   opacity: 0;
   transition: opacity 0.9s ease;
 }
 
-.hero__video.is-on {
+.stage__video.is-on {
   opacity: 1;
 }
 
 /* Voile pour lire le texte + fines lignes de balayage (comme son site) */
-.hero__media::after {
+.stage::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -444,7 +439,57 @@ body:not(.has-overlay-header) .site-header::before {
     repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.08) 0 1px, transparent 1px 3px),
     linear-gradient(to top, rgba(0, 0, 0, 0.5), transparent 45%),
     linear-gradient(rgba(0, 0, 0, 0.25), transparent 22%);
-  pointer-events: none;
+}
+
+.stage__veil {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  opacity: var(--veil, 0.86);
+}
+
+html[data-screen="home"] {
+  --veil: 0;
+}
+
+html[data-screen="portfolio"],
+html[data-screen="notfound"] {
+  --veil: 0.74;
+}
+
+html[data-screen="about"] {
+  --veil: 0.82;
+}
+
+html[data-screen="contact"] {
+  --veil: 0.84;
+}
+
+html[data-screen="legal"] {
+  --veil: 0.9;
+}
+
+html[data-screen="album"] {
+  --veil: 0.94;
+}
+
+/* Les écrans passent au-dessus de la scène */
+.screen,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- Accueil ---------- */
+
+.hero {
+  position: relative;
+  height: calc(100svh - var(--footer-h));
+  min-height: 320px;
+  overflow: hidden;
+  color: #fff;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .hero__clock {
@@ -488,7 +533,7 @@ body:not(.has-overlay-header) .site-header::before {
   position: absolute;
   left: var(--pad);
   right: var(--pad);
-  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  bottom: 6px;
   z-index: 2;
   display: grid;
   grid-template-columns: 1fr auto;
@@ -582,11 +627,16 @@ body:not(.has-overlay-header) .site-header::before {
   }
 }
 
-/* ---------- Sections de l'accueil ---------- */
-
-.section {
-  padding: clamp(88px, 11vw, 168px) var(--pad) 0;
+/* Téléphone à l'horizontale ou fenêtre très basse : l'heure remonte sous l'en-tête
+   pour laisser au titre toute la moitié basse de l'écran */
+@media (orientation: landscape) and (max-height: 520px) {
+  .hero__clock {
+    top: calc(var(--header-h) + 8px);
+    transform: none;
+  }
 }
+
+/* ---------- En-têtes d'écran (libellé, phrase, compteur) ---------- */
 
 /* Même gouttière que les couvertures : la phrase d'intro s'aligne sur la 2e couverture */
 .section__head {
@@ -611,7 +661,7 @@ body:not(.has-overlay-header) .site-header::before {
 .section__lead {
   grid-column: 5 / span 6;
   text-wrap: balance;
-  font-size: clamp(22px, 2.6vw, 40px);
+  font-size: clamp(22px, min(2.6vw, 4.6vh), 56px);
   font-weight: 500;
   line-height: 1.05;
   letter-spacing: -0.03em;
@@ -639,21 +689,40 @@ body:not(.has-overlay-header) .site-header::before {
   transform: none;
 }
 
-/* ---------- Portfolio : les trois albums ---------- */
+/* ---------- Écran Portfolio : les trois albums ---------- */
+
+/* Les trois couvertures se partagent toute la hauteur libre : en colonnes sur un écran
+   à l'horizontale, en bandes superposées sur un écran en hauteur (téléphone, tablette).
+   Si la fenêtre est vraiment trop basse, elles gardent une taille minimale et la page
+   défile plutôt que de rogner quoi que ce soit. */
+.portfolio {
+  display: flex;
+  flex-direction: column;
+  min-height: var(--screen-h);
+  padding: calc(var(--header-h) + clamp(4px, 2.4vh, 32px)) var(--pad) clamp(6px, 1.4vh, 14px);
+}
+
+.portfolio .section__head {
+  margin-bottom: clamp(14px, 2.6vh, 32px);
+}
 
 .covers {
+  flex: 1 1 0;
+  min-height: min(300px, 50svh);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--gap);
-  max-width: calc(3 * (100svh - 170px) * 0.8 + 2 * var(--gap));
-  margin-inline: auto;
+}
+
+.covers > li {
+  min-height: 0;
 }
 
 .cover {
   --cover-inset: clamp(14px, 1.4vw, 22px);
   position: relative;
   display: block;
-  aspect-ratio: 4 / 5;
+  height: 100%;
   overflow: hidden;
   background: var(--bg-soft);
   color: #fff;
@@ -725,24 +794,24 @@ body:not(.has-overlay-header) .site-header::before {
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
 }
 
-@media (max-width: 760px) {
+@media (orientation: portrait) {
   .covers {
-    grid-template-columns: 1fr;
-    max-width: none;
-  }
-
-  .cover {
-    aspect-ratio: 4 / 3;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(3, minmax(110px, 1fr));
+    min-height: min(420px, 60svh);
   }
 }
 
-/* ---------- À propos ---------- */
+/* ---------- Écran À propos ---------- */
 
 .about {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   align-items: center;
+  align-content: center;
   gap: clamp(36px, 4vw, 56px) 40px;
+  min-height: var(--screen-h);
+  padding: calc(var(--header-h) + clamp(16px, 4vh, 48px)) var(--pad) clamp(28px, 6vh, 64px);
 }
 
 .about__photo {
@@ -850,12 +919,57 @@ body:not(.has-overlay-header) .site-header::before {
   }
 }
 
-/* ---------- Contact ---------- */
+/* Écran d'ordinateur : le portrait occupe toute la hauteur, le texte à côté, les repères
+   en bas alignés sur le pied du portrait. Les tailles suivent aussi la hauteur de la
+   fenêtre pour tenir sur un portable peu haut. */
+@media (min-width: 900px) and (orientation: landscape) and (min-height: 540px) {
+  .about {
+    --about-pad: clamp(12px, 3vh, 36px);
+    --about-h: calc(var(--screen-h) - var(--header-h) - 2 * var(--about-pad));
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-items: start;
+    align-content: stretch;
+    gap: 0 clamp(32px, 4.4vw, 80px);
+    padding: calc(var(--header-h) + var(--about-pad)) var(--pad) var(--about-pad);
+  }
+
+  .about__photo {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: min(calc(var(--about-h) * 0.8), 40vw);
+  }
+
+  .about__bio {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .about__name {
+    font-size: clamp(48px, min(8vw, 13vh), 180px);
+  }
+
+  .about__text {
+    font-size: clamp(15px, min(1.45vw, 2.35vh), 26px);
+  }
+
+  .about__facts {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+    column-gap: clamp(20px, 2.8vw, 40px);
+  }
+}
+
+/* ---------- Écran Contact ---------- */
 
 .contact {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-content: center;
   gap: 48px 20px;
+  min-height: var(--screen-h);
+  padding: calc(var(--header-h) + clamp(16px, 4vh, 48px)) var(--pad) clamp(28px, 6vh, 64px);
 }
 
 .contact__info {
@@ -1061,7 +1175,47 @@ body:not(.has-overlay-header) .site-header::before {
   overflow: hidden;
 }
 
-/* Accueil sur mobile : une seule colonne (après les règles de base pour les remplacer) */
+/* Écran d'ordinateur : tout le contact et le formulaire tiennent dans la fenêtre,
+   espacements et tailles calés aussi sur sa hauteur */
+@media (min-width: 900px) and (orientation: landscape) and (min-height: 540px) {
+  /* Le bloc est centré dans la hauteur ; « / Contact » et le premier champ sur la même ligne */
+  .contact {
+    align-items: start;
+    padding-block: calc(var(--header-h) + clamp(12px, 3vh, 36px)) clamp(12px, 3vh, 36px);
+  }
+
+  .contact__title {
+    font-size: clamp(32px, min(4.2vw, 7.2vh), 100px);
+  }
+
+  .contact__lead {
+    margin-bottom: clamp(16px, 3.6vh, 40px);
+    font-size: clamp(16px, min(1.05vw, 1.8vh), 21px);
+  }
+
+  .contact__big {
+    font-size: clamp(22px, min(2.6vw, 4.6vh), 56px);
+    margin-bottom: clamp(10px, 2.2vh, 24px);
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    font-size: clamp(16px, min(1.05vw, 1.8vh), 21px);
+  }
+
+  .form {
+    gap: clamp(14px, 2.8vh, 28px);
+  }
+
+  /* Hauteur fixée par la fenêtre (et non par le nombre de lignes) ; agrandissable */
+  .field textarea {
+    height: clamp(64px, 14vh, 150px);
+    min-height: 64px;
+  }
+}
+
+/* Écrans sur mobile : une seule colonne (après les règles de base pour les remplacer) */
 @media (max-width: 760px) {
   .section__head,
   .about,
@@ -1114,22 +1268,26 @@ body:not(.has-overlay-header) .site-header::before {
 }
 
 .album__head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 16px;
-  margin: clamp(28px, 5vw, 64px) 0 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "title count"
+    "lead lead";
+  align-items: end;
+  gap: 18px 16px;
+  margin: clamp(28px, 5vw, 64px) 0 clamp(28px, 4vw, 48px);
 }
 
 .album__title {
-  font-size: clamp(56px, 13vw, 210px);
+  grid-area: title;
+  font-size: clamp(56px, min(13vw, 22svh), 210px);
   line-height: 0.84;
   letter-spacing: -0.055em;
   text-transform: uppercase;
 }
 
 .album__count {
-  flex: none;
+  grid-area: count;
   padding-bottom: 0.2em;
   font-size: clamp(16px, 2.6vw, 40px);
   font-weight: 500;
@@ -1139,8 +1297,9 @@ body:not(.has-overlay-header) .site-header::before {
 }
 
 .album__lead {
+  grid-area: lead;
   max-width: 40em;
-  margin-bottom: clamp(28px, 4vw, 48px);
+  text-wrap: pretty;
   font-size: clamp(15px, 1.35vw, 19px);
   line-height: 1.6;
   color: var(--text);
@@ -1302,6 +1461,156 @@ body:not(.has-overlay-header) .site-header::before {
   transform: translateX(0.08em);
 }
 
+/* ---------- Album sur ordinateur : la bande de film ---------- */
+
+/* Les photos défilent à l'horizontale sur toute la hauteur libre, d'un bord à l'autre
+   de la fenêtre ; la molette, le pavé tactile, le clavier et les boutons la font avancer.
+   L'album suivant ferme la bande. */
+.reel__nav {
+  display: none;
+}
+
+@media (min-width: 761px) and (orientation: landscape) and (min-height: 480px) {
+  .album {
+    display: flex;
+    flex-direction: column;
+    height: var(--screen-h);
+    min-height: 480px;
+    padding: var(--header-h) var(--pad) 0;
+  }
+
+  .album__head {
+    grid-template-rows: 1fr auto;
+    grid-template-areas:
+      "title count"
+      "title lead";
+    gap: 6px clamp(24px, 4vw, 64px);
+    margin: clamp(10px, 2.6vh, 36px) 0 clamp(14px, 2.8vh, 32px);
+  }
+
+  .album__title {
+    font-size: clamp(56px, min(13vw, 13.5vh), 210px);
+  }
+
+  .album__count {
+    align-self: start;
+    justify-self: end;
+    font-size: clamp(16px, min(2.6vw, 4vh), 40px);
+  }
+
+  .album__lead {
+    justify-self: end;
+    max-width: 30em;
+    text-wrap: balance;
+    font-size: clamp(14px, min(1.2vw, 2.1vh), 22px);
+    line-height: 1.5;
+  }
+
+  .reel {
+    flex: 1 1 0;
+    min-height: 220px;
+    display: flex;
+    gap: var(--gap);
+    margin-inline: calc(-1 * var(--pad));
+    padding-inline: var(--pad);
+    scroll-padding-inline: var(--pad);
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    container-type: size;
+  }
+
+  .reel::-webkit-scrollbar {
+    display: none;
+  }
+
+  .reel:focus-visible {
+    outline-offset: -1px;
+  }
+
+  .gallery {
+    display: flex;
+    flex: none;
+    gap: var(--gap);
+    height: 100%;
+    columns: auto;
+  }
+
+  .gallery__cell {
+    flex: none;
+    height: 100%;
+    margin: 0;
+  }
+
+  .js .gallery__cell {
+    transform: translateX(24px);
+  }
+
+  .gallery__item {
+    width: auto;
+    height: 100%;
+  }
+
+  /* L'anneau de focus se dessine dans la photo : la bande le couperait au-dehors */
+  .gallery__item:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -6px;
+  }
+
+  .next-album {
+    flex: none;
+    width: min(calc(100cqh * 1.3), 82vw);
+    height: 100%;
+    margin: 0 0 0 clamp(24px, 4vw, 64px);
+  }
+
+  .next-album__name {
+    font-size: min(10vw, 17cqh);
+  }
+
+  .reel__nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(16px, 2vw, 28px);
+    height: clamp(40px, 6vh, 56px);
+    font-size: 13px;
+    letter-spacing: var(--track);
+    text-transform: uppercase;
+  }
+
+  .reel__count {
+    min-width: 7ch;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .reel__bar {
+    position: relative;
+    flex: 1;
+    height: 1px;
+    overflow: hidden;
+    background: var(--line);
+  }
+
+  .reel__bar i {
+    position: absolute;
+    inset: 0;
+    background: var(--fg);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .reel__nav button {
+    transition: opacity 0.3s;
+  }
+
+  /* En bout de bande, le bouton sans effet s'efface (et l'annonce aux lecteurs d'écran) */
+  .reel__nav button[aria-disabled="true"] {
+    opacity: 0.32;
+    cursor: default;
+  }
+}
+
 /* ---------- Visionneuse ---------- */
 
 .lightbox {
@@ -1411,6 +1720,7 @@ body:not(.has-overlay-header) .site-header::before {
 
 .legal {
   max-width: 46em;
+  padding-bottom: clamp(48px, 8vh, 96px);
 }
 
 .legal__title {
@@ -1445,11 +1755,12 @@ body:not(.has-overlay-header) .site-header::before {
 .notfound {
   display: grid;
   align-content: center;
-  min-height: 70svh;
+  min-height: var(--screen-h);
+  padding-bottom: clamp(24px, 6vh, 64px);
 }
 
 .notfound__code {
-  font-size: clamp(120px, 30vw, 420px);
+  font-size: clamp(120px, min(30vw, 46vh), 420px);
   font-weight: 500;
   line-height: 0.8;
   letter-spacing: -0.06em;
@@ -1482,22 +1793,19 @@ body:not(.has-overlay-header) .site-header::before {
 
 /* ---------- Pied de page ---------- */
 
+/* Une ligne discrète en bas de chaque écran, posée sur la vidéo comme sur le site d'origine */
 .site-footer {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 4px 24px;
-  margin-top: clamp(96px, 12vw, 168px);
-  padding: 18px var(--pad) calc(18px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--line);
+  gap: 0 24px;
+  min-height: var(--footer-h);
+  padding: 0 var(--pad) env(safe-area-inset-bottom, 0px);
   font-size: 12px;
   color: var(--mute);
+  white-space: nowrap;
   text-transform: uppercase;
-}
-
-.site-footer p {
-  text-wrap: balance;
 }
 
 .site-footer__links {
@@ -1508,6 +1816,32 @@ body:not(.has-overlay-header) .site-header::before {
 
 .site-footer__links a {
   color: var(--fg);
+}
+
+/* « Haut de page » seulement là où l'on défile vraiment */
+.site-footer__top {
+  display: none !important;
+}
+
+html[data-screen="legal"] .site-footer__top {
+  display: inline-block !important;
+}
+
+@media (max-width: 899px) {
+  .site-footer__tagline {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  /* La langue est déjà dans l'en-tête */
+  .site-footer__lang {
+    display: none !important;
+  }
+
+  html:is([data-screen="album"], [data-screen="about"], [data-screen="contact"]) .site-footer__top {
+    display: inline-block !important;
+  }
 }
 
 /* ---------- Viseur autofocus (souris uniquement) ---------- */
@@ -1592,9 +1926,97 @@ body:not(.has-overlay-header) .site-header::before {
 
 /* ---------- Moins d'animations ---------- */
 
+/* ---------- Très grands écrans ---------- */
+
+/* Au-delà de 1800 px, les petits libellés et la navigation grandissent d'un cran pour
+   garder les mêmes proportions qu'à 1440 px. */
+@media (min-width: 1800px) and (min-height: 900px) {
+  .site-header,
+  .hero__clock,
+  .hero__side,
+  .hero__controls {
+    font-size: 17px;
+  }
+
+  .section__label,
+  .section__count,
+  .hero__kicker,
+  .cover__meta,
+  .next-album__label,
+  .next-album__meta,
+  .about__facts li,
+  .contact__hint,
+  .field label,
+  .album__bar,
+  .reel__nav,
+  .lightbox__top,
+  .lightbox__nav,
+  .lightbox__caption {
+    font-size: 15px;
+  }
+
+  .site-footer {
+    font-size: 13px;
+  }
+}
+
+/* ---------- Transitions entre écrans ---------- */
+
+/* L'en-tête et le pied de page restent en place ; la vidéo (dans la racine) passe en
+   fondu lent d'un voile à l'autre ; l'écran quitté s'efface vite, le nouveau monte doucement. */
+.site-header {
+  view-transition-name: header;
+}
+
+.site-footer {
+  view-transition-name: footer;
+}
+
+.screen {
+  view-transition-name: screen;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.8s;
+  animation-timing-function: var(--ease-io);
+}
+
+::view-transition-group(screen) {
+  animation: none;
+}
+
+::view-transition-old(screen) {
+  animation: screen-out 0.32s var(--ease-io) both;
+}
+
+::view-transition-new(screen) {
+  animation: screen-in 0.8s var(--ease) 0.12s both;
+}
+
+@keyframes screen-out {
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 
   *,
@@ -1609,7 +2031,7 @@ body:not(.has-overlay-header) .site-header::before {
 
 @media print {
   .site-header,
-  .hero__media,
+  .stage,
   .af,
   .lightbox {
     display: none !important;

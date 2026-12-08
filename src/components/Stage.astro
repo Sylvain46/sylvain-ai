@@ -1,0 +1,151 @@
+---
+// Scène vidéo commune à tous les écrans, comme sur le site d'origine : les clips s'enchaînent
+// en fond, plein cadre sur l'accueil, assombris derrière les autres écrans. La scène est
+// conservée d'une page à l'autre (transition:persist) : la vidéo ne repart pas de zéro.
+// Elle se met en pause sur les galeries et les mentions légales, où l'œil doit rester sur
+// les photos ou le texte. Pas de vidéo si le visiteur a demandé moins d'animations ou
+// économise ses données : l'image du premier clip reste affichée.
+import type { ImageMetadata } from "astro";
+import Photo from "./Photo.astro";
+import { clips } from "../data/site";
+import type { Screen } from "../i18n";
+
+interface Props {
+  screen: Screen;
+}
+
+const { screen } = Astro.props;
+const posters = import.meta.glob<{ default: ImageMetadata }>("../assets/hero/*.jpg", { eager: true });
+const first = posters[`../assets/hero/clip-${clips[0]}.jpg`].default;
+const sources = clips.map((n) => `/video/clip-${n}.mp4`);
+---
+
+<div class="stage" aria-hidden="true" data-stage data-clips={JSON.stringify(sources)} transition:persist="stage">
+  <Photo image={first} alt="" sizes="100vw" widths={[640, 960, 1280, 1920]} priority={screen === "home"} class="stage__poster" />
+  <video class="stage__video" muted playsinline preload="none" disablepictureinpicture disableremoteplayback data-video></video>
+  <video class="stage__video" muted playsinline preload="none" disablepictureinpicture disableremoteplayback data-video></video>
+  <div class="stage__veil"></div>
+</div>
+
+<script>
+  import { onScreen } from "../scripts/screen";
+
+  const stage = document.querySelector<HTMLElement>("[data-stage]");
+  const videos = [...document.querySelectorAll<HTMLVideoElement>("[data-video]")];
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches || connection?.saveData;
+  const pad = (n: number) => String(n).padStart(2, "0");
+
+  if (stage && videos.length === 2 && !calm) {
+    const list: string[] = JSON.parse(stage.dataset.clips ?? "[]");
+    let current = 0; // vidéo visible (0 ou 1)
+    let index = 0; // clip en cours dans la liste
+    let started = false; // premier clip lancé
+    let playing = false; // premier clip réellement à l'écran
+    let pausedByUser = false;
+    let switching = false;
+
+    // Écrans sur lesquels la vidéo tourne (sur les autres, elle reste figée derrière le voile)
+    const moving = () => !["album", "legal"].includes(document.documentElement.dataset.screen ?? "");
+
+    const load = (video: HTMLVideoElement, clip: number) => {
+      const src = list[clip % list.length];
+      if (video.getAttribute("src") !== src) {
+        video.src = src;
+        video.preload = "auto";
+        video.load();
+      } else {
+        video.currentTime = 0;
+      }
+    };
+
+    const play = (video: HTMLVideoElement) => video.play().catch(() => {});
+
+    const next = () => {
+      if (switching) return;
+      switching = true;
+      const from = videos[current];
+      const to = videos[1 - current];
+      let done = false;
+      const swap = () => {
+        if (done) return;
+        done = true;
+        to.classList.add("is-on");
+        from.classList.remove("is-on");
+        current = 1 - current;
+        index = (index + 1) % list.length;
+        showControls();
+        // Le clip d'après se charge pendant que celui-ci joue
+        setTimeout(() => {
+          from.pause();
+          load(from, index + 1);
+          switching = false;
+        }, 900);
+      };
+      to.addEventListener("playing", swap, { once: true });
+      play(to);
+      setTimeout(swap, 2500); // si le clip suivant tarde, on n'attend pas indéfiniment
+    };
+
+    videos.forEach((video, i) => {
+      video.addEventListener("ended", () => {
+        if (i === current) next();
+      });
+    });
+
+    const start = () => {
+      started = true;
+      // Premier clip : il apparaît en fondu dès qu'il joue, puis on prépare le deuxième
+      videos[0].addEventListener(
+        "playing",
+        () => {
+          videos[0].classList.add("is-on");
+          playing = true;
+          showControls();
+          load(videos[1], 1);
+        },
+        { once: true },
+      );
+      load(videos[0], 0);
+      play(videos[0]);
+    };
+
+    const sync = () => {
+      const wanted = !pausedByUser && !document.hidden && moving();
+      if (!started) {
+        if (wanted) start();
+        return;
+      }
+      if (wanted) play(videos[current]);
+      else videos[current].pause();
+    };
+
+    // Compteur et bouton pause de l'accueil : ils changent à chaque page, la vidéo non
+    const showControls = () => {
+      const controls = document.querySelector<HTMLElement>("[data-controls]");
+      if (!controls) return;
+      controls.hidden = !playing;
+      const count = controls.querySelector<HTMLElement>("[data-count]");
+      if (count) count.textContent = pad(index + 1);
+      const toggle = controls.querySelector<HTMLButtonElement>("[data-toggle]")!;
+      toggle.querySelector<HTMLElement>("[data-toggle-label]")!.textContent = pausedByUser
+        ? toggle.dataset.playShort!
+        : toggle.dataset.pauseShort!;
+      toggle.querySelector<HTMLElement>("[data-toggle-sr]")!.textContent = pausedByUser
+        ? toggle.dataset.play!
+        : toggle.dataset.pause!;
+    };
+
+    onScreen(() => {
+      const toggle = document.querySelector<HTMLButtonElement>("[data-controls] [data-toggle]");
+      toggle?.addEventListener("click", () => {
+        pausedByUser = !pausedByUser;
+        showControls();
+        sync();
+      });
+      showControls();
+      sync();
+    });
+    document.addEventListener("visibilitychange", sync);
+  }
+</script>

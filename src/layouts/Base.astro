@@ -2,12 +2,14 @@
 import "@fontsource-variable/inter-tight";
 import "../styles/global.css";
 import { getImage } from "astro:assets";
+import { ClientRouter } from "astro:transitions";
 import type { ImageMetadata } from "astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import Stage from "../components/Stage.astro";
 import Viewfinder from "../components/Viewfinder.astro";
 import { site } from "../data/site";
-import { ui, type Lang } from "../i18n";
+import { ui, type Lang, type Screen } from "../i18n";
 
 interface Props {
   lang: Lang;
@@ -19,11 +21,11 @@ interface Props {
   /** Image affichée quand le lien est partagé */
   image?: ImageMetadata;
   noindex?: boolean;
-  /** Accueil : l'en-tête se pose sur la vidéo */
-  overlayHeader?: boolean;
+  /** Écran affiché : règle le voile posé sur la vidéo et la mise en page */
+  screen: Screen;
 }
 
-const { lang, title, description, alternate, image, noindex = false, overlayHeader = false } = Astro.props;
+const { lang, title, description, alternate, image, noindex = false, screen } = Astro.props;
 const t = ui[lang];
 const other: Lang = lang === "fr" ? "en" : "fr";
 
@@ -61,10 +63,12 @@ const jsonLd = {
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} data-screen={screen}>
   <head>
     <meta charset="utf-8" />
-    <script is:inline>document.documentElement.classList.add("js");</script>
+    <script is:inline>
+      document.documentElement.classList.add("js");
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={desc} />
@@ -99,14 +103,46 @@ const jsonLd = {
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <slot name="head" />
+    <ClientRouter />
   </head>
-  <body class:list={{ "has-overlay-header": overlayHeader }}>
+  <body>
     <a class="skip-link" href="#contenu">{t.skip}</a>
-    <Header lang={lang} alternate={alternate} />
-    <main id="contenu">
+    <Stage screen={screen} />
+    <Header lang={lang} alternate={alternate} screen={screen} />
+    <main id="contenu" class="screen">
       <slot />
     </main>
     <Footer lang={lang} alternate={alternate} />
     <Viewfinder />
   </body>
 </html>
+
+<script>
+  import { onScreen } from "../scripts/screen";
+
+  // Le routeur remplace les attributs de <html> à chaque écran : on remet les marqueurs
+  // posés au chargement (JavaScript actif, curseur viseur), et le viseur se rabat.
+  const root = document.documentElement;
+  const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  document.addEventListener("astro:after-swap", () => {
+    root.classList.add("js");
+    if (fine) root.classList.add("has-af");
+    document.querySelector("[data-af-cursor]")?.classList.remove("is-on");
+  });
+
+  // Apparition douce des blocs quand ils entrent à l'écran
+  onScreen(() => {
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-in");
+            io.unobserve(entry.target);
+          }
+        }),
+      { rootMargin: "0px 0px -8% 0px" },
+    );
+    document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  });
+</script>

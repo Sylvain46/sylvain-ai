@@ -7,4 +7,6 @@ export default defineConfig({
   trailingSlash: "always",
   build: { format: "directory" },
   devToolbar: { enabled: false },
+  // Écrans préchargés au survol des liens : le passage de l'un à l'autre est immédiat
+  prefetch: { prefetchAll: true, defaultStrategy: "hover" },
 });
