@@ -72,7 +72,7 @@ const large = await Promise.all(
               <Photo
                 image={p.image}
                 alt=""
-                sizes="(min-width: 1500px) 490px, (min-width: 761px) 32vw, 48vw"
+                sizes="(min-width: 761px) 32vw, 48vw"
                 widths={[360, 560, 800, 1100]}
                 priority={i < 3}
               />
@@ -82,9 +82,15 @@ const large = await Promise.all(
       }
     </div>
 
-    <a class="next-album" href={routes.album(lang, next.slug)} data-af={t.afView}>
+    <a
+      class="next-album"
+      href={routes.album(lang, next.slug)}
+      aria-label={`${t.nextAlbum} — ${next.name[lang]}`}
+      data-af={t.afView}
+    >
       <Photo image={next.cover.image} alt="" sizes="100vw" widths={[800, 1280, 1800]} position={next.coverPosition} />
-      <span class="next-album__label">{t.nextAlbum}</span>
+      <span class="next-album__label"><span aria-hidden="true">/ </span>{t.nextAlbum}</span>
+      <span class="next-album__meta" aria-hidden="true">{t.photos(next.photos.length)}</span>
       <span class="next-album__name"><span aria-hidden="true">/ </span>{next.name[lang]}</span>
     </a>
   </div>

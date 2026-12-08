@@ -23,7 +23,9 @@ const socials = [
 <section class="section contact" id={t.sections.contact} aria-labelledby="contact-title">
   <div class="contact__info">
     <p class="section__label"><span aria-hidden="true">/ </span>{t.contact}</p>
-    <h2 class="contact__title" id="contact-title">{t.contactTitle}</h2>
+    <h2 class="contact__title" id="contact-title">
+      {t.contactTitle.split(/(?<=\?) /).map((line) => <span class="contact__title-line">{line} </span>)}
+    </h2>
     <p class="contact__lead">{t.contactLead}</p>
 
     <a class="contact__big" href={`tel:${site.phoneIntl}`}>

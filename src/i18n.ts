@@ -32,19 +32,19 @@ const fr = {
   afView: "Voir",
   afEnlarge: "Agrandir",
   albumTitle: (name: string) => `${name} — Portfolio de Sylvain AI, photographe à La Réunion`,
-  albumDescription: (name: string, n: number, text: string) => `${name} : ${n} photos de Sylvain AI. ${text}`,
-  openAlbum: (name: string, n: number) => `Ouvrir l'album ${name}, ${n} photos`,
-  enlargePhoto: (alt: string) => `Agrandir : ${alt}`,
+  albumDescription: (name: string, n: number, text: string) => `${name} : ${n} photos de Sylvain AI. ${text}`,
+  openAlbum: (name: string, n: number) => `Ouvrir l’album ${name}, ${n} photos`,
+  enlargePhoto: (alt: string) => `Agrandir : ${alt}`,
   social: "Réseaux",
   formHoneypot: "Laisser ce champ vide",
   formTypeLine: "Type de projet",
   legalTitle: "Mentions légales — Sylvain AI",
-  legalDescription: "Mentions légales du site de Sylvain AI, photographe à Saint-Pierre (La Réunion) : éditeur, hébergeur, droits d'auteur et données personnelles.",
+  legalDescription: "Mentions légales du site de Sylvain AI, photographe à Saint-Pierre (La Réunion) : éditeur, hébergeur, droits d’auteur et données personnelles.",
   notFoundTitle: "Page introuvable",
 
   metaTitle: "Sylvain AI — Photographe sport & aventure à La Réunion",
   metaDescription:
-    "Sylvain AI, photographe et vidéaste à Saint-Pierre, La Réunion : aventure et voyage, sport, portrait. Portfolio, films et contact.",
+    "Sylvain AI, photographe et vidéaste à Saint-Pierre, La Réunion : aventure et voyage, sport, portrait. Portfolio, films et contact.",
 
   heroKicker: "Photographe & vidéaste · La Réunion",
   heroTitle: ["Sport &", "Aventures"],
@@ -57,14 +57,14 @@ const fr = {
   play: "Relancer la vidéo",
   seePortfolio: "Voir le portfolio",
 
-  portfolioLead: "Trois univers, une même recherche : l'instant vrai.",
+  portfolioLead: "Trois univers, une même recherche : l’instant vrai.",
   photos: (n: number) => `${n} photos`,
-  viewAlbum: "Voir l'album",
+  viewAlbum: "Voir l’album",
 
   bio: [
-    "Photographe d'aventure, de voyage et de sport, je construis des images comme des fragments de cinéma : brutes, intenses et profondément humaines.",
-    "Ce qui m'attire, ce n'est pas le parfait, mais le vrai. L'émotion spontanée, l'énergie d'un moment vécu, la beauté naturelle d'un instant qui ne se rejouera jamais.",
-    "Créer une image, pour moi, c'est faire ressentir une atmosphère avant même de la regarder vraiment.",
+    "Photographe d’aventure, de voyage et de sport, je construis des images comme des fragments de cinéma : brutes, intenses et profondément humaines.",
+    "Ce qui m’attire, ce n’est pas le parfait, mais le vrai. L’émotion spontanée, l’énergie d’un moment vécu, la beauté naturelle d’un instant qui ne se rejouera jamais.",
+    "Créer une image, pour moi, c’est faire ressentir une atmosphère avant même de la regarder vraiment.",
   ],
   facts: [
     ["Basé à", "Saint-Pierre, La Réunion"],
@@ -73,8 +73,8 @@ const fr = {
   ],
   portraitAlts: ["Portrait de Sylvain AI devant un lac de montagne", "Sylvain AI en randonnée face aux montagnes", "Portrait de Sylvain AI en veste en jean"],
 
-  contactTitle: "Un projet, une idée ? Écris-moi.",
-  contactLead: "Shooting, film, contenu de voyage ou projet plus personnel : quelques mots sur ce que tu veux raconter suffisent.",
+  contactTitle: "Un projet, une idée ? Écris-moi.",
+  contactLead: "Shooting, film, contenu de voyage ou projet plus personnel : quelques mots sur ce que tu veux raconter suffisent.",
   call: "Appeler",
   write: "Écrire",
   formName: "Nom",
@@ -88,11 +88,11 @@ const fr = {
     ["autre", "Autre projet"],
   ],
   formMessage: "Message",
-  formPlaceholder: "Le lieu, la date, l'ambiance recherchée…",
+  formPlaceholder: "Le lieu, la date, l’ambiance recherchée…",
   formSend: "Envoyer",
   formSending: "Envoi en cours…",
   formOk: "Merci, ton message est bien envoyé. Je te réponds très vite.",
-  formMail: "Ta messagerie s'ouvre avec le message prêt à envoyer.",
+  formMail: "Ta messagerie s’ouvre avec le message prêt à envoyer.",
   formInvalid: "Indique ton nom, un email valide et quelques mots sur ton projet.",
   formSubject: "Contact portfolio — ",
 
@@ -105,9 +105,9 @@ const fr = {
   next: "Suivant",
 
   legal: "Mentions légales",
-  rights: "Photos et vidéos protégées par le droit d'auteur.",
-  notFound: "Cette page n'existe pas ou a été déplacée.",
-  backHome: "Retour à l'accueil",
+  rights: "Photos et vidéos protégées par le droit d’auteur.",
+  notFound: "Cette page n’existe pas ou a été déplacée.",
+  backHome: "Retour à l’accueil",
 };
 
 export type Strings = typeof fr;
@@ -191,7 +191,7 @@ const en: Strings = {
     ["autre", "Other project"],
   ],
   formMessage: "Message",
-  formPlaceholder: "The place, the date, the mood you're after…",
+  formPlaceholder: "The place, the date, the mood you’re after…",
   formSend: "Send",
   formSending: "Sending…",
   formOk: "Thank you, your message has been sent. I will reply shortly.",
@@ -209,7 +209,7 @@ const en: Strings = {
 
   legal: "Legal notice",
   rights: "Photos and videos protected by copyright.",
-  notFound: "This page doesn't exist or has moved.",
+  notFound: "This page doesn’t exist or has moved.",
   backHome: "Back to home",
 };
 

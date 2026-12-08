@@ -10,7 +10,9 @@
   --fg: #eee;
   --text: #d6d6d6; /* paragraphes */
   --mute: #8f8f8f; /* libellés secondaires (contraste 5,6:1 sur le fond) */
+  --placeholder: #737373; /* textes d'exemple des champs (4,1:1) */
   --line: #2b2b2b;
+  --track: 0.03em; /* approche des petites capitales */
   --pad: 20px;
   --gap: 12px;
   --header-h: 64px;
@@ -149,6 +151,28 @@ h3 {
   padding-block: 6px;
   text-transform: uppercase;
   white-space: nowrap;
+}
+
+/* Petits libellés en capitales : une approche un peu plus large les rend plus nets */
+.site-header,
+.menu__top,
+.menu__foot,
+.album__bar,
+.lightbox__top,
+.section__label,
+.section__count,
+.hero__kicker,
+.hero__place,
+.cover__meta,
+.next-album__label,
+.next-album__meta,
+.about__facts li,
+.contact__hint,
+.field label,
+.legal h2,
+.notfound__title,
+.site-footer {
+  letter-spacing: var(--track);
 }
 
 .slash::after {
@@ -485,7 +509,9 @@ body:not(.has-overlay-header) .site-header::before {
 
 .hero__title {
   grid-area: title;
-  font-size: clamp(48px, 13.5vw, 164px);
+  /* Remplit la largeur sur téléphone, reste proportionné à la hauteur sur ordinateur.
+     Calibré pour que « ADVENTURES », le mot le plus long, tienne entre les marges. */
+  font-size: clamp(44px, min(15vw, 19.5svh), 212px);
   line-height: 0.88;
   letter-spacing: -0.05em;
   text-transform: uppercase;
@@ -515,6 +541,15 @@ body:not(.has-overlay-header) .site-header::before {
 }
 
 @media (min-width: 761px) {
+  /* Laisse la place au compteur et au bouton pause à droite du titre */
+  .hero__title {
+    font-size: clamp(52px, min(12.5vw, 19.5svh), 212px);
+  }
+
+  .hero__controls {
+    white-space: nowrap;
+  }
+
   .hero__clock,
   .hero__side,
   .hero__controls {
@@ -553,12 +588,13 @@ body:not(.has-overlay-header) .site-header::before {
   padding: clamp(88px, 11vw, 168px) var(--pad) 0;
 }
 
+/* Même gouttière que les couvertures : la phrase d'intro s'aligne sur la 2e couverture */
 .section__head {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   align-items: end;
-  gap: 12px 20px;
-  margin-bottom: 24px;
+  gap: 12px var(--gap);
+  margin-bottom: clamp(24px, 2.4vw, 36px);
 }
 
 .section__label {
@@ -569,11 +605,11 @@ body:not(.has-overlay-header) .site-header::before {
 }
 
 .section__head .section__label {
-  grid-column: span 3;
+  grid-column: 1 / span 4;
 }
 
 .section__lead {
-  grid-column: span 6;
+  grid-column: 5 / span 6;
   text-wrap: balance;
   font-size: clamp(22px, 2.6vw, 40px);
   font-weight: 500;
@@ -582,8 +618,9 @@ body:not(.has-overlay-header) .site-header::before {
 }
 
 .section__count {
-  grid-column: span 3;
+  grid-column: 11 / span 2;
   justify-self: end;
+  white-space: nowrap;
   font-size: 13px;
   color: var(--mute);
   text-transform: uppercase;
@@ -613,6 +650,7 @@ body:not(.has-overlay-header) .site-header::before {
 }
 
 .cover {
+  --cover-inset: clamp(14px, 1.4vw, 22px);
   position: relative;
   display: block;
   aspect-ratio: 4 / 5;
@@ -648,24 +686,43 @@ body:not(.has-overlay-header) .site-header::before {
   outline-offset: 4px;
 }
 
-.cover__name {
+/* Léger voile en haut et en bas : le nom reste lisible sur une photo claire
+   (le mode « différence » le rendait gris ou bleuté selon l'image) */
+.cover::after {
+  content: "";
   position: absolute;
-  top: 12px;
-  left: 14px;
+  inset: 0;
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.36), transparent 30%),
+    linear-gradient(to top, rgba(0, 0, 0, 0.34), transparent 24%);
+  pointer-events: none;
+}
+
+.cover__name,
+.cover__meta {
+  position: absolute;
+  z-index: 1;
+  left: var(--cover-inset);
+}
+
+.cover__name {
+  top: calc(var(--cover-inset) - 0.12em);
   font-size: clamp(22px, 2.6vw, 40px);
   font-weight: 500;
+  line-height: 1;
   letter-spacing: -0.03em;
   text-transform: uppercase;
-  mix-blend-mode: difference;
+  text-shadow: 0 1px 16px rgba(0, 0, 0, 0.18);
 }
 
 .cover__meta {
-  position: absolute;
-  left: 14px;
-  bottom: 12px;
+  right: var(--cover-inset);
+  bottom: var(--cover-inset);
   font-size: 13px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
   text-transform: uppercase;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
 }
 
 @media (max-width: 760px) {
@@ -685,7 +742,7 @@ body:not(.has-overlay-header) .site-header::before {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   align-items: center;
-  gap: 36px 40px;
+  gap: clamp(36px, 4vw, 56px) 40px;
 }
 
 .about__photo {
@@ -728,7 +785,8 @@ body:not(.has-overlay-header) .site-header::before {
 }
 
 .about__text {
-  max-width: 36em;
+  max-width: 34em;
+  text-wrap: pretty;
   margin-bottom: 1.1em;
   font-size: clamp(16px, 1.45vw, 21px);
   line-height: 1.6;
@@ -756,12 +814,39 @@ body:not(.has-overlay-header) .site-header::before {
 }
 
 @media (max-width: 760px) {
+  /* Sur téléphone : libellé et nom d'abord, puis le portrait, puis le texte */
+  .about {
+    row-gap: 0;
+  }
+
+  .about__bio {
+    display: contents;
+  }
+
+  .about__bio .section__label {
+    order: 1;
+  }
+
+  .about__name {
+    order: 2;
+    margin-bottom: 24px;
+  }
+
   .about__photo {
+    order: 3;
     width: 100%;
+    margin-bottom: 28px;
+  }
+
+  .about__text {
+    order: 4;
   }
 
   .about__facts {
+    order: 5;
     grid-template-columns: 1fr;
+    gap: 16px;
+    margin-top: 24px;
   }
 }
 
@@ -778,10 +863,16 @@ body:not(.has-overlay-header) .site-header::before {
 }
 
 .contact__title {
+  text-wrap: balance;
   margin: 10px 0 16px;
   font-size: clamp(32px, 4.2vw, 64px);
   line-height: 1;
   letter-spacing: -0.04em;
+}
+
+/* La question puis l'invitation, chacune sur sa ligne quelle que soit la largeur */
+.contact__title-line {
+  display: block;
 }
 
 .contact__lead {
@@ -801,11 +892,14 @@ body:not(.has-overlay-header) .site-header::before {
   line-height: 1.1;
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
-  transition: opacity 0.3s;
+  /* Soulignement qui se trace au survol, comme les libellés « / » */
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  padding-bottom: 4px;
+  transition: background-size 0.5s var(--ease);
 }
 
 .contact__big:hover {
-  opacity: 0.7;
+  background-size: 100% 1px;
 }
 
 .contact__hint {
@@ -846,8 +940,7 @@ body:not(.has-overlay-header) .site-header::before {
   grid-column: 7 / span 6;
   display: grid;
   align-content: start;
-  gap: 24px;
-  max-width: 640px;
+  gap: 28px;
 }
 
 .field {
@@ -895,7 +988,19 @@ body:not(.has-overlay-header) .site-header::before {
 }
 
 .field ::placeholder {
-  color: #666;
+  color: var(--placeholder);
+  opacity: 1;
+}
+
+/* « Choisir… » s'affiche comme un texte d'exemple tant qu'aucun type n'est choisi */
+.field select:has(option[value=""]:checked) {
+  color: var(--placeholder);
+}
+
+.field input:hover,
+.field select:hover,
+.field textarea:hover {
+  border-color: #4a4a4a;
 }
 
 .field input:focus,
@@ -907,7 +1012,13 @@ body:not(.has-overlay-header) .site-header::before {
 
 .form__submit {
   justify-self: start;
+  margin-top: 4px;
+  padding-block: 12px; /* zone de clic de 44 px */
   font-size: 15px;
+}
+
+.form__submit::after {
+  bottom: 10px;
 }
 
 .form__submit::after {
@@ -991,14 +1102,15 @@ body:not(.has-overlay-header) .site-header::before {
   gap: 0 26px;
 }
 
+/* Gris lisible (5,6:1) plutôt qu'une transparence trop pâle */
 .album__tabs a {
-  opacity: 0.45;
-  transition: opacity 0.3s;
+  color: var(--mute);
+  transition: color 0.3s;
 }
 
 .album__tabs a:hover,
 .album__tabs a[aria-current] {
-  opacity: 1;
+  color: var(--fg);
 }
 
 .album__head {
@@ -1034,10 +1146,9 @@ body:not(.has-overlay-header) .site-header::before {
   color: var(--text);
 }
 
-/* Mosaïque : colonnes CSS sans JavaScript, colonnes équilibrées avec */
+/* Mosaïque : colonnes CSS sans JavaScript, colonnes équilibrées avec.
+   Pleine largeur entre les marges, alignée sur le titre et l'album suivant. */
 .gallery {
-  max-width: 1500px;
-  margin-inline: auto;
   columns: 3;
   column-gap: var(--gap);
 }
@@ -1114,11 +1225,11 @@ body:not(.has-overlay-header) .site-header::before {
 
 /* Album suivant */
 .next-album {
+  --cover-inset: clamp(14px, 1.4vw, 22px);
   position: relative;
   display: block;
   height: clamp(260px, 52vh, 560px);
-  max-width: 1500px;
-  margin: clamp(72px, 9vw, 128px) auto 0;
+  margin-top: clamp(72px, 9vw, 128px);
   overflow: hidden;
   background: var(--bg-soft);
   color: #fff;
@@ -1132,33 +1243,63 @@ body:not(.has-overlay-header) .site-header::before {
 
 .next-album img {
   object-fit: cover;
-  filter: brightness(0.72);
+  filter: brightness(0.82);
   transition: transform 1.2s var(--ease), filter 0.6s;
 }
 
 .next-album:hover img {
   transform: scale(1.04);
-  filter: brightness(0.85);
+  filter: brightness(0.95);
+}
+
+/* Voile bas pour le grand nom, en blanc franc comme sur les couvertures */
+.next-album::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgba(0, 0, 0, 0.5), transparent 55%),
+    linear-gradient(rgba(0, 0, 0, 0.3), transparent 25%);
+  pointer-events: none;
+}
+
+.next-album__label,
+.next-album__meta,
+.next-album__name {
+  position: absolute;
+  z-index: 1;
+}
+
+.next-album__label,
+.next-album__meta {
+  top: var(--cover-inset);
+  font-size: 13px;
+  line-height: 1;
+  text-transform: uppercase;
 }
 
 .next-album__label {
-  position: absolute;
-  top: 14px;
-  left: 16px;
-  font-size: 13px;
-  text-transform: uppercase;
+  left: var(--cover-inset);
+}
+
+.next-album__meta {
+  right: var(--cover-inset);
+  font-variant-numeric: tabular-nums;
 }
 
 .next-album__name {
-  position: absolute;
-  left: 14px;
-  bottom: 6px;
+  left: var(--cover-inset);
+  bottom: calc(var(--cover-inset) - 0.06em);
   font-size: clamp(48px, 10vw, 160px);
   font-weight: 500;
-  line-height: 0.9;
+  line-height: 0.8;
   letter-spacing: -0.05em;
   text-transform: uppercase;
-  mix-blend-mode: difference;
+  transition: transform 0.8s var(--ease);
+}
+
+.next-album:hover .next-album__name {
+  transform: translateX(0.08em);
 }
 
 /* ---------- Visionneuse ---------- */
@@ -1224,10 +1365,12 @@ body:not(.has-overlay-header) .site-header::before {
   gap: 16px;
   padding: calc(12px + env(safe-area-inset-top, 0px)) var(--pad) 0;
   font-size: 13px;
+  font-variant-numeric: tabular-nums;
   text-transform: uppercase;
 }
 
 .lightbox__caption {
+  text-wrap: balance;
   position: absolute;
   left: 50%;
   bottom: calc(26px + env(safe-area-inset-bottom, 0px));
@@ -1351,6 +1494,10 @@ body:not(.has-overlay-header) .site-header::before {
   font-size: 12px;
   color: var(--mute);
   text-transform: uppercase;
+}
+
+.site-footer p {
+  text-wrap: balance;
 }
 
 .site-footer__links {
